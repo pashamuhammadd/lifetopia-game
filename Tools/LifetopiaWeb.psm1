@@ -81,7 +81,7 @@ function ConvertTo-LtBuildName([string]$Milestone) {
 
 # ---------------------------------------------------------------- build verification
 
-$script:LtAllowedRoot = @('index.html', 'version.json', 'favicon.svg', 'favicon.ico', '404.html', '_headers', 'robots.txt')
+$script:LtAllowedRoot = @('index.html', 'version.json', 'favicon.svg', 'favicon.ico', 'favicon-32.png', 'favicon-192.png', 'apple-touch-icon.png', '404.html', '_headers', 'robots.txt')
 $script:LtForbiddenExt = @('.log', '.pdb', '.bak', '.meta', '.cs', '.unity', '.prefab', '.asset', '.mat', '.psd', '.kra', '.blend',
                            '.zip', '.7z', '.rar', '.env', '.pem', '.key', '.pfx', '.p12', '.map', '.ps1', '.psm1', '.psd1', '.md')
 $script:LtSecretPatterns = @(

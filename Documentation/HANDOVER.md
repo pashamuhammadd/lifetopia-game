@@ -9,8 +9,8 @@ Terakhir diperbarui: **27 November 2026** (penutupan M3.6). Pengembangan dihenti
 |---|---|
 | Milestone terakhir | **M3.6 Housing System — DITUTUP 27-11-2026** (founder acceptance 18/18) |
 | Berikutnya | **M3.7 Quest & Local Save — belum dimulai**, perlu go-ahead founder |
-| Production | https://play.lifetopiaworld.io = deployment **`8c7e39de`**, build **`M3-06-20261127-1037`** (v0.3.6, art asli, 10,48 MiB) |
-| Rollback target | **`94abb7f9`** (M3.5, build `M3-05-20261126-2211`) |
+| Production | https://play.lifetopiaworld.io = deployment **`a063dbd4`**, build **`M3-06-20261202-1332`** (v0.3.6, art asli, 10,63 MiB) — 02-12-2026: favicon resmi dari `icon.png` (lokal, tidak di Git) + splash "Made with Unity" dimatikan; gameplay sama dengan M3.6 |
+| Rollback target | **`8c7e39de`** (M3.6 asli, build `M3-06-20261127-1037`); sebelumnya `94abb7f9` (M3.5) |
 | Preview terakhir | `aaa1b7ea` (build yang sama, diuji founder) |
 | Kode | `main` di GitHub; commit fitur M3.6 `61b7e6c` + commit dokumentasi penutupan sesudahnya (lihat `git log`) |
 | Automated tests | **EditMode 230/230** (terakhir dijalankan 27-11-2026). Tidak ada PlayMode test assembly |
