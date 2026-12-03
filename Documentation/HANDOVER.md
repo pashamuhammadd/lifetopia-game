@@ -1,18 +1,18 @@
 # Lifetopia World — Development Handover
 
-Terakhir diperbarui: **27 November 2026** (penutupan M3.6). Pengembangan dihentikan sementara dan dilanjutkan **Rabu, 2 Desember 2026** lewat sesi Claude Code baru. Penjelasan untuk founder dalam bahasa Indonesia; UI game bahasa Inggris.
+Terakhir diperbarui: **3 Desember 2026** (penutupan M3.7). Seluruh gameplay M3 selesai; milestone berikutnya menunggu instruksi founder. Penjelasan untuk founder dalam bahasa Indonesia; UI game bahasa Inggris.
 
 ---
 
 ## 1. Status terbaru
 | Item | Nilai |
 |---|---|
-| Milestone terakhir | **M3.6 Housing System — DITUTUP 27-11-2026** (founder acceptance 18/18) |
-| Sedang berjalan | **M3.7 Quest & Local Save — sudah di production 03-12-2026**, menunggu playtest HP founder + commit (`Progress/M3-07-quest-save.md`) |
+| Milestone terakhir | **M3.7 Quest & Local Save — DITUTUP 03-12-2026** (founder acceptance 20/20 di production, termasuk HP nyata) |
+| Sedang berjalan | Tidak ada. Berikutnya kandidat **M4 Vertical slice** (lihat §8), menunggu founder |
 | Production | https://play.lifetopiaworld.io = deployment **`853aa120`**, build **`M3-07-20261203-2232`** (v0.3.7 M3.7, art asli, 10,63 MiB) — 03-12-2026 atas instruksi founder, tanpa preview |
 | Rollback target | **`a063dbd4`** (M3.6 + favicon, build `M3-06-20261202-1332`); sebelumnya `8c7e39de` (M3.6 asli) |
-| Preview terakhir | `aaa1b7ea` (build yang sama, diuji founder) |
-| Kode | `main` di GitHub; commit fitur M3.6 `61b7e6c` + commit dokumentasi penutupan sesudahnya (lihat `git log`) |
+| Preview terakhir | `aaa1b7ea` (M3.6, build `M3-06-20261127-1037`). M3.7 tidak memakai preview (keputusan founder) |
+| Kode | `main` di GitHub; commit fitur M3.7 `e1ef1e1` + commit dokumentasi penutupan sesudahnya (lihat `git log`) |
 | Automated tests | **EditMode 246/246** (terakhir dijalankan 03-12-2026, batch mode). Tidak ada PlayMode test assembly |
 | Public Web Build | `M3-06-public-20261127-final` (kode final, placeholder): sukses, 8,83 MiB, verifikasi + smoke test sentuh, 0 error |
 | Unity | 6000.3.29f1, 2D Built-In, Web build profile; Unity Pipeline 1.0.1 (CLI + MCP) |
@@ -30,6 +30,7 @@ Terakhir diperbarui: **27 November 2026** (penutupan M3.6). Pengembangan dihenti
 | M3.4 | Fishing, dual-grid terrain, pantai + dermaga | `Progress/M3-04-fishing.md` |
 | M3.5 | Rio + Rio's Market, ekonomi atomik | `Progress/M3-05-market.md` |
 | M3.6 | Housing: interior, Decorating, furnitur di market, responsive housing | `Progress/M3-06-housing.md` |
+| M3.7 | Local save di browser (main + backup, validasi, auto-save, New Game), quest tutorial Island Starter (8 langkah, 50 coin sekali), quest tracker + Menu | `Progress/M3-07-quest-save.md` |
 
 ## 3. Arsitektur & sistem gameplay
 - **Scene:** `GameplayPrototype` (lokal, art asli, scene utama build Local) dan `FirstPlayable` (publik, greybox). `HomeInterior` (tracked, tanpa art) dimuat **additive** di offset (200, 0) saat masuk rumah. Scene desa tetap hidup, jadi hanya ada satu instance tiap service.
@@ -45,7 +46,8 @@ Terakhir diperbarui: **27 November 2026** (penutupan M3.6). Pengembangan dihenti
 - Farming: tumbuh 120 s `ActivePlaySeconds`; ukuran visual tahap 0,68/0,81/0,78/1,0; slot hotbar bernilai 0 tetap tersimpan.
 - Housing: Tropical Cozy Cottage 8×8, masuk via Interact di pintu, keluar lewat bukaan pintu/tombol Exit, furnitur awal bed/table/stool sekali per sesi, rotasi hanya bed (sprite west asli), bed_north skala visual seragam 1,3, Decorating pause jam, kamera adaptif 30 CSS px per sel, HUD interior min 0,62 CSS px per reference px.
 - Art: boleh dipublikasikan di Web build Cloudflare; PNG/master/backup tidak pernah ke GitHub.
-- Belum ada penyimpanan permanen: reload browser me-reset sesi.
+- Save (M3.7): lokal per browser/perangkat (PlayerPrefs → IndexedDB) di balik `ISaveStore`; tidak ada Supabase. Cloud save ikut Lifetopia Account di M5, dan save lokal tidak pernah dipromosikan ke ekonomi online. Posisi pemain tidak disimpan; tidak ada progres saat game ditutup.
+- Quest tutorial: hadiah 50 coin sekali; flag klaim disimpan bersama coin.
 
 ## 5. Repository publik & artwork lokal
 - Repo GitHub publik (bukan berarti open source; lisensi belum diputuskan, G-3).
@@ -72,9 +74,9 @@ Semua dari root repo, Windows PowerShell. Detail: `WEB-DEPLOYMENT.md`.
 - **Unity Editor + MCP:** buka Editor dengan `Unity.exe -projectPath <repo>`; MCP siap ±40 s. Injeksi keyboard di Play Mode perlu `editorInputBehaviorInPlayMode = AllDeviceInputAlwaysGoesToGameView` (kembalikan setelahnya) dan jendela Unity fokus; jam berhenti saat Editor tidak fokus (T-31). Uji keyboard/waktu paling andal di browser (Playwright).
 
 ## 7. Kendala & backlog (lengkap: `BACKLOG.md`)
-- **G-1:** HP nyata sudah dicoba founder per milestone, tapi model/browser/FPS/memori/load time belum diukur; Safari iOS belum.
+- **G-1:** HP nyata sudah dicoba founder per milestone (M3.7: 20/20), tapi model/browser/FPS/memori/load time belum diukur; Safari iOS belum.
+- **UI placeholder:** quest tracker dan Menu M3.7 masih panel kode (font legacy) sampai ada art UI final.
 - **V-3 / T-47 / T-55 / T-64:** gamepad belum diuji.
-- **T-41 / T-52 / T-57 / T-29 / T-16:** save lokal (profile, coin, jam, farm, rumah) — inti M3.7.
 - **T-58 / T-59 / T-60:** `table_west` terlalu kecil; varian west lain dan dekor cadangan belum aktif/berharga.
 - **T-62:** bed dekoratif (belum ada tidur/skip hari).
 - **T-1 / T-23 / T-43:** atlas + kompresi tekstur (ukuran build 10,5 MiB).
@@ -82,16 +84,19 @@ Semua dari root repo, Windows PowerShell. Detail: `WEB-DEPLOYMENT.md`.
 - **T-18 / T-65:** belum ada PlayMode test assembly.
 - **T-45 / T-54 / T-63:** SFX; **T-42 / T-46 / T-53:** animasi aksi/NPC.
 
-## 8. Rekomendasi scope M3.7 Quest & Local Save (usulan, menunggu founder)
-1. **Local save dulu** (risiko terbesar, prasyarat quest): satu `SaveData` berversi yang menggabungkan `PlayerProfileData`, `GameClockData`, `FarmFieldData`, `HouseLayoutData` (semua sudah ada `ToData`/`TryRestore` dengan validasi menyeluruh). Penyimpanan Web lewat `PlayerPrefs` (IndexedDB) — uji reload, data rusak, storage diblokir/kuota, tab tersembunyi. Auto-save pada event aman (keluar rumah, setelah transaksi, interval), tombol "New Game"/reset eksplisit, starter kit hanya bila belum ada save (T-16).
-2. **Quest tutorial pendek** (GDD: tutorial quest + one-time reward): rantai 4–6 langkah (bicara ke papan/Rio → cangkul → tanam → siram → panen → jual → beli furnitur → letakkan di rumah), hadiah sekali (flag di save), UI quest kecil yang tidak menutupi HUD HP.
-3. **Di luar scope:** cloud save/akun (M5), multiplayer, Web3, harga/ekonomi baru tanpa persetujuan, properti tambahan.
-4. Tes: EditMode untuk serialisasi/migrasi/penolakan data rusak/quest state; Play Mode reload di Web build.
+## 8. Rekomendasi milestone berikutnya (usulan, menunggu founder)
+Semua butir gameplay M3 di roadmap (farming, fishing, inventory, market, quest tutorial, local save) sudah selesai. Gate berikutnya di `DEVELOPMENT-ROADMAP.md` adalah **M4 Vertical slice**: loop 5–8 menit di desa tropis, dengan bukti berupa tes browser end-to-end, target 5 playtester independen, dan log defect serta data perangkat nyata.
+Usulan urutan (founder yang memutuskan):
+1. **Pengukuran perangkat dulu (G-1):** catat model HP, browser, waktu load, FPS, dan memori di Android Chrome dan iOS Safari. Ini syarat bukti M4, dan ukuran build 10,6 MiB bisa jadi masalah di HP.
+2. **Optimasi ringan bila diperlukan:** atlas + kompresi tekstur (T-1/T-23/T-43).
+3. **Rasa loop:** SFX (T-45/T-54/T-63) dan animasi aksi (T-42/T-46/T-53). Untuk ini perlu paket aset/audio baru dari founder.
+4. **PlayMode test assembly (T-18/T-65)** untuk tes end-to-end yang bisa diulang.
+5. Tetap di luar scope: cloud save/akun (M5), multiplayer (M6), Web3 (M7), dan ekonomi baru tanpa persetujuan.
 
 ## 9. Cara melanjutkan (sesi Claude Code baru)
-1. Baca `CLAUDE.md`, **file ini**, lalu `DECISIONS.md`, `DEVELOPMENT-ROADMAP.md`, `BACKLOG.md`, laporan milestone terakhir (`Progress/M3-06-housing.md`), `WEB-DEPLOYMENT.md`.
-2. Jalankan `git status`, `git log --oneline -5`; pastikan hanya `Web.asset` lokal yang berubah (memang lokal).
+1. Baca `CLAUDE.md`, **file ini**, lalu `DECISIONS.md`, `DEVELOPMENT-ROADMAP.md`, `BACKLOG.md`, laporan milestone terakhir (`Progress/M3-07-quest-save.md`), `WEB-DEPLOYMENT.md`.
+2. Jalankan `git status`, `git log --oneline -5`; bila ada perubahan, hanya `Web.asset` lokal yang boleh berubah (memang lokal).
 3. Cek Unity (Editor tertutup bila tidak dipakai) dan RAM.
-4. Konfirmasi production masih `M3-06-20261127-1037` (`https://play.lifetopiaworld.io/version.json`).
-5. **Jangan mulai M3.7** sebelum founder memberi instruksi dan (bila ada) paket aset/prompt baru. Sampaikan rencana singkat + milestone saat mulai.
+4. Konfirmasi production masih `M3-07-20261203-2232` (`https://play.lifetopiaworld.io/version.json`).
+5. **Jangan mulai milestone berikutnya** sebelum founder memberi instruksi dan (bila ada) paket aset/prompt baru. Sampaikan rencana singkat + milestone saat mulai.
 6. Aturan tetap: tidak commit/push/deploy tanpa persetujuan eksplisit; tidak mengubah `lifetopia-platform`, database produksi, Web3, atau multiplayer; artwork original tidak ke GitHub.

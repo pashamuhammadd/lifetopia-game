@@ -1,12 +1,13 @@
 # Changelog
 ## Unreleased
-### M3.7 Quest & Local Save — in review
+### M3.7 Quest & Local Save — closed 2026-12-03 (founder acceptance 20/20)
 - Local save (`Lifetopia.SaveSystem`): `SaveData` v1 (profile, clock, farm, house, quest), checksummed envelope, main + backup slots, full validation before load, recovery to backup or a new game with a player message; `ISaveStore` + `PlayerPrefsSaveStore` (IndexedDB on Web). Founder decision: local first, Supabase-ready; cloud save stays M5.
 - `SaveGameHost`: restores before systems initialise (starter kit / starter furniture only for a new game), event-driven auto-save + 30 s periodic + on focus loss; New Game via the new game menu with confirmation.
 - Tutorial quest "Island Starter" (`Lifetopia.Quests`): 8 ordered steps from Rio to placing furniture at home; one-time reward 50 coins (founder decision), claimed flag saved with the coins.
 - UI: quest tracker (top-left, compact on tap, hidden behind modals) and Menu button/window (save status, New Game) — code-built placeholder panels.
 - Hooks: `FarmFieldHost.ActionPerformed/StateChanged`, `MarketPanelUI.Traded`, `HouseDecorService.Placed`, validation helpers on clock/farm/house hosts.
 - 16 new EditMode tests (246 total). Build version 0.3.7 / M3.7.
+- Released: code commit `e1ef1e1`; production deployment `853aa120` of build `M3-07-20261203-2232` (no preview, founder decision); rollback target `a063dbd4`. Founder-reported playtest on production incl. real phone 20/20.
 ### M3.6 Housing System (Housing Asset Pack 01) — closed 2026-11-27 (founder acceptance 18/18)
 - Housing Asset Pack 01: 48 runtime PNG imported locally (`Art/HousingPack01`, MD5 identical to the pack; 64 PPU, manifest pivots, bilinear, clamp, no mipmaps, uncompressed). `Reference/` and `preview.png` not imported.
 - Starter house interior (`Lifetopia.Housing`): separate `HomeInterior` scene (art-free, tracked) loaded additively; 8 x 8 cell Tropical Cozy Cottage room built from data (floor, tall back wall with windows, side posts, low front cutaway with door opening, wall colliders). Enter with Interact at the existing house door ("Enter Home"); leave through the door opening or the HUD Exit button. Fade, input lock, cooldown, no double transition. House position unchanged.

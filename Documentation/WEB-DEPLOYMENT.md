@@ -250,7 +250,7 @@ Setelah rollback: `.\Tools\Verify-WebBuild.ps1 -Url https://play.lifetopiaworld.
 - Tidak ada token di repo: Wrangler memakai login OAuth di profil pengguna. Jangan menaruh `CLOUDFLARE_API_TOKEN` di file. Bila suatu saat perlu token, simpan hanya di environment variable sesi.
 - `Verify-WebBuild.ps1 -ScanRepo` memeriksa pola secret di semua file repo yang tidak di-ignore.
 - Yang diunggah hanya folder staging dari daftar izin. Source Unity, master art, backup, log, `.meta`, dan dokumen tidak pernah ikut.
-- Build `Local` berisi artwork original. Publikasi lewat Cloudflare Pages **disetujui founder 26-11-2026**. Production saat ini (`94abb7f9`, build `M3-05-20261126-2211`) berisi artwork ini (termasuk sprite NPC Rio). Repository GitHub tetap tanpa PNG, master art, dan backup.
+- Build `Local` berisi artwork original. Publikasi lewat Cloudflare Pages **disetujui founder 26-11-2026**. Production saat ini (`853aa120`, build `M3-07-20261203-2232`) berisi artwork ini (termasuk sprite NPC Rio dan housing). Repository GitHub tetap tanpa PNG, master art, dan backup.
 
 ## 11a. Riwayat preview M3.6
 
@@ -258,6 +258,13 @@ Setelah rollback: `.\Tools\Verify-WebBuild.ps1 -Url https://play.lifetopiaworld.
 |---|---|---|---|
 | 2026-11-27 | `M3-06-20261127-1037` (Local, v0.3.6) | **Production `8c7e39de`** (play.lifetopiaworld.io) | Disetujui founder setelah acceptance 18/18; file identik dengan preview `aaa1b7ea`; rollback target `94abb7f9` (M3.5) |
 | 2026-11-27 | `M3-06-20261127-1037` (Local, v0.3.6) | Preview `aaa1b7ea` (https://aaa1b7ea.lifetopia-play.pages.dev, alias preview) | Disetujui founder; production tetap `94abb7f9` (M3.5). Local build dijalankan sebagai proses Windows terpisah (`Start-Process`) karena percobaan sebelumnya dihentikan oleh pembersih proses background Claude Code saat RAM rendah; pemeriksaan RAM skrip tetap aktif |
+
+## 11b. Riwayat deployment M3.7
+
+| Tanggal | Build | Deployment | Catatan |
+|---|---|---|---|
+| 2026-12-03 | `M3-07-20261203-2232` (Local, v0.3.7) | **Production `853aa120`** (play.lifetopiaworld.io) | Atas instruksi founder langsung ke production tanpa preview; rollback target `a063dbd4`. Satu 404 sementara untuk `wasm.br` di domain kustom, 200 sekitar 1 menit kemudian. Founder acceptance di production termasuk HP nyata: 20/20 |
+| 2026-12-02 | `M3-06-20261202-1332` (Local, v0.3.6 + favicon) | Production `a063dbd4` | Favicon resmi + splash Unity dimatikan (commit `6ba57a5`); kini rollback target M3.7 |
 
 ## 12. Catatan untuk Claude (sesi berikutnya)
 

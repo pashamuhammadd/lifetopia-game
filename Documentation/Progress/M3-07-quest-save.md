@@ -1,6 +1,6 @@
 # M3.7 Quest & Local Save — progress report
 
-Status: **deployed to production 2026-12-03** on founder instruction (founder chose to skip a Preview for this build). Production `853aa120` (build `M3-07-20261203-2232`); rollback target `a063dbd4`. Not committed yet.
+Status: **M3.7 CLOSED 2026-12-03** — founder-reported playtest on production incl. real phone **20/20**. Code `e1ef1e1` (pushed to `main`); production `853aa120` (build `M3-07-20261203-2232`, deployed 2026-12-03 on founder instruction without a Preview); rollback target `a063dbd4`.
 
 ## Founder decisions (2026-12-03)
 - Save: **local first, Supabase-ready** — local browser save behind a store interface; cloud save stays in M5 together with the shared Lifetopia Account and server-owned economy (`PLATFORM-INTEGRATION.md`). No Supabase access in this milestone.
@@ -57,4 +57,24 @@ Status: **deployed to production 2026-12-03** on founder instruction (founder ch
 - Founder approved deploying straight to production (no M3.7 Preview was made; founder informed and chose production).
 - `Deploy-Web.ps1 -Production -SkipBuild -BuildPath Builds/Web/M3-07-20261203-2232 -ArtworkApproved -ConfirmProduction lifetopia-play` → deployment `853aa120-590b-4905-bfd8-5e4ddd800ef3`; previous/rollback `a063dbd4-223a-4ac5-a883-15e8aaeb4076`.
 - Post-deploy check reported one transient 404 for `wasm.br` on `play.lifetopiaworld.io` (200 on the deployment URL and `lifetopia-play.pages.dev`); re-checked about a minute later: 200, `version.json` = 0.3.7 / M3.7. Opened production in Chromium: game loads with quest tracker and Menu, 0 console errors.
-- Real-phone playtest of M3.7 on production still to be done by the founder.
+- Real-phone playtest done by the founder afterwards (see below).
+
+## Founder acceptance & closure (2026-12-03)
+### Founder-reported manual playtest — 20/20 passed
+Done **by the founder** on production `https://play.lifetopiaworld.io` (v0.3.7, build `M3-07-20261203-2232`), including a real phone. This is the founder's report, not a Claude measurement; phone model, browser, load time and performance numbers were not reported (backlog G-1).
+
+| # | Check | Result |
+|---|---|---|
+| A1–A4 | Loads without error, quest tracker 1/8 + Menu; New Game resets to 100 coins / starter kit / 1/8; HUD pieces do not overlap (landscape + portrait); tracker tap toggles compact view | Pass |
+| B5–B13 | Quest in order: Talk to Rio → Till → Plant → Water → Harvest → Sell (118) → Buy stool (93) → Place at home → "Quest complete! +50 coins" (143); message hides, tracker stays hidden | Pass |
+| C14–C18 | Reload keeps coins 143, quest complete, reward not paid twice; stool, bag and hotbar kept; clock continues; planted crop kept after reload; progress kept after switching app / locking the phone | Pass |
+| D19–D20 | Menu shows save status and pauses time, closing changes nothing; New Game → Delete & Restart resets and stays reset after reload | Pass |
+| E (regression, not scored) | Fishing, bag/hotbar, house enter/exit + Decorating, day/night | Founder: "aman semuanya" |
+
+### Release record
+- Code: `e1ef1e1` feat(m3.7) on `main` (pushed). The production build was made from the working tree just before this commit (`version.json`: commit `6ba57a5`, `dirty: true`); the build itself was not rebuilt from `e1ef1e1`.
+- Production `853aa120` (build `M3-07-20261203-2232`); rollback target `a063dbd4` (M3.6 + favicon, build `M3-06-20261202-1332`).
+- No M3.7 Preview deployment (founder decision).
+
+### Still open (carried in `BACKLOG.md`)
+G-1 device metrics and iOS Safari; V-3 gamepad; T-18/T-65 PlayMode test assembly; quest tracker and menu are placeholder UI.

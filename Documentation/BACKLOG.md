@@ -6,7 +6,7 @@ Source: `Progress/M2-art-calibration-final.md`, `DECISIONS.md` (M2 calibration d
 ## Release gates (P0)
 | ID | Item | Notes |
 |---|---|---|
-| G-1 | Real-phone test: Android Chrome + iOS Safari minimum | FPS, memory, touch, rotate overlay, safe area, load time. Emulation results do not count. **2026-11-26: founder-reported manual playtest on one real phone passed 10/10 functional checks** (build `M3-02-20261126-1527`). Still open: record device model + browser, cover both Android Chrome and iOS Safari, measure FPS, memory and load time **2026-11-26 (M3.3): founder-reported phone playtest of farming 12/12 passed;** device performance measurement (model, browser, FPS, memory, load time) still open (founder request). **2026-11-26 (M3.4): founder-reported Preview playtest incl. real phone 15/15 passed;** device performance measurement and **iOS Safari test** still open (founder request). **2026-11-26 (M3.5): founder-reported Preview playtest incl. real phone 16/16 passed;** device performance measurement and iOS Safari still open (kept at M3.5 close). **2026-11-27 (M3.6): founder-reported Preview playtest incl. phone 18/18 passed;** device metrics and iOS Safari still open |
+| G-1 | Real-phone test: Android Chrome + iOS Safari minimum | FPS, memory, touch, rotate overlay, safe area, load time. Emulation results do not count. **2026-11-26: founder-reported manual playtest on one real phone passed 10/10 functional checks** (build `M3-02-20261126-1527`). Still open: record device model + browser, cover both Android Chrome and iOS Safari, measure FPS, memory and load time **2026-11-26 (M3.3): founder-reported phone playtest of farming 12/12 passed;** device performance measurement (model, browser, FPS, memory, load time) still open (founder request). **2026-11-26 (M3.4): founder-reported Preview playtest incl. real phone 15/15 passed;** device performance measurement and **iOS Safari test** still open (founder request). **2026-11-26 (M3.5): founder-reported Preview playtest incl. real phone 16/16 passed;** device performance measurement and iOS Safari still open (kept at M3.5 close). **2026-11-27 (M3.6): founder-reported Preview playtest incl. phone 18/18 passed;** device metrics and iOS Safari still open. **2026-12-03 (M3.7): founder-reported production playtest incl. real phone 20/20 passed;** model/browser/load time not recorded, device metrics and iOS Safari still open |
 | G-2 | Art distribution rights review (A0 + A0-02) | **Partly decided 2026-11-26:** publishing inside Web builds on Cloudflare Pages approved by founder. PNGs, masters and backups stay out of the GitHub repository (still local-only) |
 | G-3 | Repo license decision | Public repo ≠ open source; owner decision |
 
@@ -48,7 +48,7 @@ Source: `Progress/M2-art-calibration-final.md`, `DECISIONS.md` (M2 calibration d
 | T-13 | P2 | Dev item keys use F-keys (browser conflicts); add on-screen dev panel if Web dev testing is needed |
 | T-14 | P2 | Inventory: no split-stack / quantity picker, no discard |
 | T-15 | P2 | Hotbar selection has no "use" action yet (farming/fishing milestones) |
-| T-16 | P1 | **Done in M3.7 (review):** save loads the profile, starter kit only for a new game. Was: `PlayerProfileHost` always starts a new profile; local save must load `PlayerProfileData` and grant the starter kit only when no save exists |
+| T-16 | P1 | **Done in M3.7 (closed 2026-12-03):** save loads the profile, starter kit only for a new game. Was: `PlayerProfileHost` always starts a new profile; local save must load `PlayerProfileData` and grant the starter kit only when no save exists |
 | T-17 | P2 | Gamepad / Tab navigation in inventory UI |
 | T-18 | P2 | Move ad-hoc Editor regression scripts to a PlayMode test assembly (with T-6/T-7) |
 | T-20 | P2 | Touch Interact button looks "active" while the bag is open (M1 modal behaviour meant for dialogue); hide/dim for non-dialogue modals |
@@ -60,7 +60,7 @@ Source: `Progress/M2-art-calibration-final.md`, `DECISIONS.md` (M2 calibration d
 | T-26 | P2 | Day/night overlay also tints camera background outside the map (not visible while the camera is clamped to the map) |
 | T-27 | P2 | `TimeDebugTools.OnGUI` builds a string per frame (dev builds only) |
 | T-28 | P1 | No real pause menu yet; `GameClockHost.PauseClock/ResumeClock` ready |
-| T-29 | P1 | **Done in M3.7 (review).** Local save must store/restore `GameClockData` together with `PlayerProfileData`; no progress on load |
+| T-29 | P1 | **Done in M3.7 (closed 2026-12-03).** Local save must store/restore `GameClockData` together with `PlayerProfileData`; no progress on load |
 | T-30 | P2 | Time-period icons are placeholder circles; art needed (sunrise, sun, sunset, moon) |
 | T-31 | P2 | In the Editor, an unfocused Editor window pauses game time in Play Mode (correct focus behaviour; remember when testing) |
 | T-32 | – | ~~`Local` variant through `Build-Web.ps1`~~ done 2026-11-26 (`M3-02-20261126-1527`, deployed to preview and production) (closed) |
@@ -72,7 +72,7 @@ Source: `Progress/M2-art-calibration-final.md`, `DECISIONS.md` (M2 calibration d
 | T-38 | P3 | Crops now use Sort Point **Pivot** (consistent with Sorting Group roots of player/house/trees). Remaining loose world sprites (e.g. shop placeholder parts) still use Center; review when they get art |
 | T-39 | – | ~~Hotbar slot cleared when a stack runs out~~ changed 2026-11-26: reference kept, dimmed with 0, reactivates on refill (closed) |
 | T-40 | – | ~~Tree canopy over plots~~ farm moved to the south edge of the main path (x -12..-10, y -1.5/-2.5) in both scenes (closed) |
-| T-41 | P1 | **Done in M3.7 (review).** Plot data persistence (founder request 2026-11-26, confirmed at M3.3 close) — kept at M3.4 close as **progress save** (inventory, hotbar, coins, clock, farm plots; fishing has no state to save): farm state is not saved yet; `FarmFieldHost.CaptureState/TryRestoreState` ready for the local save milestone (with `GameClockData`, `PlayerProfileData`) |
+| T-41 | P1 | **Done in M3.7 (closed 2026-12-03).** Plot data persistence (founder request 2026-11-26, confirmed at M3.3 close) — kept at M3.4 close as **progress save** (inventory, hotbar, coins, clock, farm plots; fishing has no state to save): farm state is not saved yet; `FarmFieldHost.CaptureState/TryRestoreState` ready for the local save milestone (with `GameClockData`, `PlayerProfileData`) |
 | T-42 | P2 | Action animations for hoe, watering can and harvest (character + crop), floating reward; currently a short scale pulse + toast (founder request 2026-11-26) |
 | T-45 | P2 | Sound effects for till, plant, water, harvest and "inventory full" (with mute option, GDD feedback) (founder request 2026-11-26) |
 | T-46 | P2 | Fishing character animation (cast/reel); now idle pose + line, bobber, ripple, splash only (kept at M3.4 close; together with T-42 farming action animations) |
@@ -84,12 +84,12 @@ Source: `Progress/M2-art-calibration-final.md`, `DECISIONS.md` (M2 calibration d
 | T-51 | P3 | "INFO" label on the sign is still the placeholder TextMesh positioned on the board art |
 | T-43 | P2 | Gameplay Pack 01 sprites imported uncompressed for calibration; atlas + compression after review (see T-23) |
 | T-44 | P3 | Virtual joystick can cover the left plot column when the farm is at the left screen edge on phones |
-| T-52 | P1 | **Done in M3.7 (review).** Local progress save must include coins and market results (part of T-41); reload still resets the session (kept at M3.5 close) |
+| T-52 | P1 | **Done in M3.7 (closed 2026-12-03).** Local progress save must include coins and market results (part of T-41); reload still resets the session (kept at M3.5 close) |
 | T-53 | P3 | Rio/NPC idle breathing (optional, feet fixed) and a small trade animation/feedback; with T-42/T-46 character action animations (kept at M3.5 close) |
 | T-54 | P2 | Market sound effects (buy, sell, refused) with the mute option (with T-45/T-46b) (kept at M3.5 close) |
 | T-55 | P2 | (kept at M3.5 close) Gamepad for the market (stick = navigate, South = confirm, Start = close; Tab has no gamepad equivalent yet); part of V-3 |
 | T-56 | P3 | Place Maya and Kai (assets imported locally, not in game) in a later milestone |
-| T-57 | P1 | **Done in M3.7 (review).** (M3.6) House layout persistence: `HouseLayoutData` (versioned, validated `TryLoad`) is ready; store it with the M3.7 local save (with T-41/T-52). Reload still resets the house |
+| T-57 | P1 | **Done in M3.7 (closed 2026-12-03).** (M3.6) House layout persistence: `HouseLayoutData` (versioned, validated `TryLoad`) is ready; store it with the M3.7 local save (with T-41/T-52). Reload still resets the house |
 | T-58 | P2 | (M3.6) Art QC: `bed_north` calibrated 2026-11-27 with uniform visual scale 1.3 (founder). Still open: `table_west` much smaller than `table_north` — calibrate/re-export before enabling more rotations; a re-exported bed_north at final size would let the scale return to 1.0 |
 | T-59 | P2 | (M3.6) Enable west variants for table/stool/chair/wardrobe/bookshelf/chest after art calibration; currently reserve |
 | T-60 | P2 | (M3.6) Reserve decor (rattan chair, chest, rug_rect, lantern, flower vase, hibiscus, palm, small plant, basket, shell) imported without item/price; needs founder pricing + footprint approval |

@@ -52,7 +52,7 @@ M2 is closed as a **calibration milestone** with the exceptions below. The Art B
 | UI text | ASCII only in UI strings until a licensed font is bundled (built-in Web font lacks e.g. en dash) |
 | Web builds | Build once per milestone when features are stable; close the Unity Editor (or build in batchmode) on the 8 GB dev laptop |
 
-## M3.7 quest & local save decisions — 3 December 2026 (founder approved; in review)
+## M3.7 quest & local save decisions — 3 December 2026 (founder approved; accepted 20/20, milestone closed)
 | Topic | Decision |
 |---|---|
 | Save location | Local browser save first (PlayerPrefs → IndexedDB on Web) behind `ISaveStore`; **no Supabase in M3.7**. Cloud save moves with the shared Lifetopia Account to M5, where the server owns coins/inventory/rewards; local saves are never promoted into an online economy |
@@ -130,7 +130,7 @@ M2 is closed as a **calibration milestone** with the exceptions below. The Art B
 | Branches | Default deploy target `preview`; production `main` only with `-Production -SkipBuild` + typed confirmation, after founder approval |
 | Artwork | Founder approved publishing original Lifetopia World artwork inside Web builds on Cloudflare Pages (preview + production). Original PNGs, masters and backups never go to GitHub. Scripts still require `-ArtworkApproved` for non-placeholder builds as a deliberate per-deploy acknowledgement |
 | Build variants | `Local` (original art) for founder playtests and production; `Public` (placeholder) only to verify the public repository build — never replaces production (`-AllowPlaceholderProduction` guard) |
-| Current production | Keep the current production until a specific replacement is approved. **As of 2026-11-27: `8c7e39de` (M3.6, build `M3-06-20261127-1037`), rollback `94abb7f9` (M3.5)** |
+| Current production | Keep the current production until a specific replacement is approved. **As of 2026-12-03: `853aa120` (M3.7, build `M3-07-20261203-2232`), rollback `a063dbd4` (M3.6 + favicon)** |
 | Headers | `_headers` generated per deploy from the real compression; `no-cache, no-transform` everywhere until file names are hashed |
 | Version info | `version.json` written by `Build-Web.ps1`, shown by the Web template; `productName` (project identity) unchanged |
 | Rollback | Cloudflare dashboard "Rollback to this deployment" or redeploy an older verified build folder; never automatic |
