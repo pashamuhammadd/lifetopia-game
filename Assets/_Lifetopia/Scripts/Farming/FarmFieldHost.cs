@@ -31,6 +31,12 @@ namespace Lifetopia.Farming
         private PlayerProfile _profile;
         private int[] _shownKey;
         private bool _started;
+        private FarmFieldData _pendingState;
+
+        /// <summary>Raised after a successful farm action (quests).</summary>
+        public event System.Action<FarmAction> ActionPerformed;
+        /// <summary>Raised after any plot change, including restores (auto-save).</summary>
+        public event System.Action StateChanged;
 
         /// <summary>Runtime state (for tests, tools and the future local save).</summary>
         public FarmField Field => _field;
@@ -60,7 +66,13 @@ namespace Lifetopia.Farming
                 _shownKey[i] = int.MinValue;
                 FarmPlot plot = _field.Get(i);
                 int index = i;
-                plot.Changed += () => RefreshPlot(index, true);
+                plot.Changed += () => { RefreshPlot(index, true); StateChanged?.Invoke(); };
+            }
+            if (_pendingState != null)
+            {
+                if (!_field.TryLoad(_pendingState, config, Now, out string loadError))
+                    Debug.LogError("[Lifetopia] Saved farm could not be restored: " + loadError, this);
+                _pendingState = null;
             }
 
             _clock.MinuteChanged += OnMinute;
@@ -108,6 +120,7 @@ namespace Lifetopia.Farming
             if (result == FarmResult.Success)
             {
                 plots[index].Pulse();
+                ActionPerformed?.Invoke(action);
                 if (action == FarmAction.Harvest && cropBefore != null)
                     profileHost.Notify($"+{cropBefore.HarvestQuantity} {cropBefore.HarvestItem.DisplayName}");
             }
@@ -119,8 +132,25 @@ namespace Lifetopia.Farming
             return result;
         }
 
-        /// <summary>Save hook for the future local save (not persisted in M3.3).</summary>
+        /// <summary>Snapshot for the local save; null before the farm started.</summary>
         public FarmFieldData CaptureState() => _field?.ToData(Now);
+
+        /// <summary>
+        /// Save loader (before Start): the farm is restored from <paramref name="data"/> when it starts,
+        /// after the clock was restored. Validate first with <see cref="ValidateState"/>.
+        /// </summary>
+        public void SetPendingState(FarmFieldData data)
+        {
+            if (_started) { TryRestoreState(data, out _); return; }
+            _pendingState = data;
+        }
+
+        /// <summary>Checks saved farm data on a scratch field (nothing changes).</summary>
+        public bool ValidateState(FarmFieldData data, out string error)
+        {
+            if (config == null || plots == null || plots.Length == 0) { error = "Farm is not configured."; return false; }
+            return new FarmField(plots.Length).TryLoad(data, config, 0, out error);
+        }
 
         public bool TryRestoreState(FarmFieldData data, out string error)
         {

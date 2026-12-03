@@ -8,8 +8,8 @@ namespace Lifetopia.Housing
     /// Owns the house layout for this play session. Lives in the village scene next to
     /// <see cref="PlayerProfileHost"/> (the village scene stays loaded while the interior scene is added on
     /// top), so placements survive entering/leaving the house without a second inventory or wallet.
-    /// The free starter furniture is placed once when the session's house is first created.
-    /// Reloading the browser starts a new session (no permanent save before M3.7).
+    /// The free starter furniture is placed once when a new game's house is first created; a loaded save
+    /// restores its own layout instead (and keeps its starter flag), so starter pieces are never granted twice.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class HousingSessionHost : MonoBehaviour
@@ -26,6 +26,7 @@ namespace Lifetopia.Housing
 
         private HouseLayout _layout;
         private HouseDecorService _service;
+        private HouseLayoutData _pendingLayout;
 
         public FurnitureCatalog Catalog => catalog;
         public PlayerProfileHost ProfileHost => profileHost;
@@ -57,10 +58,41 @@ namespace Lifetopia.Housing
             catalog.Validate(problems);
             _layout = new HouseLayout(roomSize, exitCells, reservedCells);
             _service = new HouseDecorService(_layout, catalog, profileHost.Profile.Inventory);
-            _service.GrantStarterLayout(starterLayout, problems);
+            if (_pendingLayout != null)
+            {
+                if (!_layout.TryLoad(_pendingLayout, catalog, out string loadError))
+                {
+                    problems.Add("Saved house layout could not be restored: " + loadError);
+                    _service.GrantStarterLayout(starterLayout, problems);
+                }
+                _pendingLayout = null;
+            }
+            else
+            {
+                _service.GrantStarterLayout(starterLayout, problems);
+            }
             foreach (string p in problems) Debug.LogWarning("[Lifetopia] " + p, this);
         }
 
         public HouseLayoutData CaptureState() => Layout?.ToData();
+
+        /// <summary>
+        /// Save loader (Awake, before this host creates the house): restore <paramref name="data"/> instead of
+        /// placing starter furniture. Validate first with <see cref="ValidateState"/>. Returns false if the
+        /// house already exists.
+        /// </summary>
+        public bool SetPendingLayout(HouseLayoutData data)
+        {
+            if (_service != null || data == null) return false;
+            _pendingLayout = data;
+            return true;
+        }
+
+        /// <summary>Checks saved layout data on a scratch house of this room's size and exits (nothing changes).</summary>
+        public bool ValidateState(HouseLayoutData data, out string error)
+        {
+            if (catalog == null) { error = "No furniture catalog."; return false; }
+            return new HouseLayout(roomSize, exitCells, reservedCells).TryLoad(data, catalog, out error);
+        }
     }
 }

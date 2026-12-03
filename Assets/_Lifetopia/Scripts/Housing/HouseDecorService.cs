@@ -35,6 +35,9 @@ namespace Lifetopia.Housing
         /// <summary>Successful operations (tests: one action = one change).</summary>
         public int OperationCount { get; private set; }
 
+        /// <summary>Raised after a piece from the bag was placed (not for starter pieces or loads). Quests.</summary>
+        public event Action<FurniturePlacement> Placed;
+
         public HouseDecorService(HouseLayout layout, FurnitureCatalog catalog, Inventory inventory)
         {
             Layout = layout ?? throw new ArgumentNullException(nameof(layout));
@@ -67,6 +70,7 @@ namespace Lifetopia.Housing
                 if (!_inventory.RemoveItem(item, 1).Succeeded()) return PlacementResult.NotInInventory;
                 instanceId = Layout.Add(def, cell, orientation);
                 OperationCount++;
+                if (Layout.TryGet(instanceId, out FurniturePlacement placed)) Placed?.Invoke(placed);
                 return PlacementResult.Ok;
             }
             finally { _busy = false; }

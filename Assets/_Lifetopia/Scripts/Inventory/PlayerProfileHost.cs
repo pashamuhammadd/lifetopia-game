@@ -43,6 +43,18 @@ namespace Lifetopia.InventorySystem
             _profile = null;
         }
 
+        /// <summary>
+        /// Uses a profile restored from a save instead of a new one (no starter kit: the save already holds
+        /// its own starter flag). Only possible before the profile is first created, i.e. from the save
+        /// loader's Awake, before any system binds to the profile. Returns false otherwise.
+        /// </summary>
+        public bool UseLoadedProfile(PlayerProfile profile)
+        {
+            if (profile == null || _profile != null) return false;
+            _profile = profile;
+            return true;
+        }
+
         public InventoryResult GiveItem(ItemDefinition item, int quantity)
         {
             InventoryResult result = Profile.Inventory.AddItem(item, quantity);

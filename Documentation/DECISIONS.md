@@ -52,6 +52,17 @@ M2 is closed as a **calibration milestone** with the exceptions below. The Art B
 | UI text | ASCII only in UI strings until a licensed font is bundled (built-in Web font lacks e.g. en dash) |
 | Web builds | Build once per milestone when features are stable; close the Unity Editor (or build in batchmode) on the 8 GB dev laptop |
 
+## M3.7 quest & local save decisions — 3 December 2026 (founder approved; in review)
+| Topic | Decision |
+|---|---|
+| Save location | Local browser save first (PlayerPrefs → IndexedDB on Web) behind `ISaveStore`; **no Supabase in M3.7**. Cloud save moves with the shared Lifetopia Account to M5, where the server owns coins/inventory/rewards; local saves are never promoted into an online economy |
+| Save format | `SaveData` v1 = profile + clock + farm + house + quest snapshots; envelope with FNV-1a checksum; main + backup slots; whole save validated before use, otherwise backup, otherwise new game (damaged copy kept) |
+| Not saved | Player position (load starts at the village spawn); no real-world timestamps, nothing progresses while closed |
+| Auto-save | Event-driven (1.5 s quiet), quest changes at once, every 30 s, on focus loss/tab hidden |
+| New Game | Menu → New Game → "Delete & Restart" confirmation; deletes the local save and reloads |
+| Tutorial quest | "Island Starter", 8 ordered steps (Rio → till → plant → water → harvest → sell → buy furniture → place at home); only events during the active step count |
+| Quest reward | **50 coins, once** (founder decision); claimed flag saved with the coins |
+
 ## M3.6 housing & decorating decisions — 27 November 2026 (founder approved; accepted 18/18, milestone closed)
 | Topic | Working choice |
 | --- | --- |

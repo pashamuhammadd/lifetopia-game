@@ -8,12 +8,12 @@ Terakhir diperbarui: **27 November 2026** (penutupan M3.6). Pengembangan dihenti
 | Item | Nilai |
 |---|---|
 | Milestone terakhir | **M3.6 Housing System — DITUTUP 27-11-2026** (founder acceptance 18/18) |
-| Berikutnya | **M3.7 Quest & Local Save — belum dimulai**, perlu go-ahead founder |
-| Production | https://play.lifetopiaworld.io = deployment **`a063dbd4`**, build **`M3-06-20261202-1332`** (v0.3.6, art asli, 10,63 MiB) — 02-12-2026: favicon resmi dari `icon.png` (lokal, tidak di Git) + splash "Made with Unity" dimatikan; gameplay sama dengan M3.6 |
-| Rollback target | **`8c7e39de`** (M3.6 asli, build `M3-06-20261127-1037`); sebelumnya `94abb7f9` (M3.5) |
+| Sedang berjalan | **M3.7 Quest & Local Save — sudah di production 03-12-2026**, menunggu playtest HP founder + commit (`Progress/M3-07-quest-save.md`) |
+| Production | https://play.lifetopiaworld.io = deployment **`853aa120`**, build **`M3-07-20261203-2232`** (v0.3.7 M3.7, art asli, 10,63 MiB) — 03-12-2026 atas instruksi founder, tanpa preview |
+| Rollback target | **`a063dbd4`** (M3.6 + favicon, build `M3-06-20261202-1332`); sebelumnya `8c7e39de` (M3.6 asli) |
 | Preview terakhir | `aaa1b7ea` (build yang sama, diuji founder) |
 | Kode | `main` di GitHub; commit fitur M3.6 `61b7e6c` + commit dokumentasi penutupan sesudahnya (lihat `git log`) |
-| Automated tests | **EditMode 230/230** (terakhir dijalankan 27-11-2026). Tidak ada PlayMode test assembly |
+| Automated tests | **EditMode 246/246** (terakhir dijalankan 03-12-2026, batch mode). Tidak ada PlayMode test assembly |
 | Public Web Build | `M3-06-public-20261127-final` (kode final, placeholder): sukses, 8,83 MiB, verifikasi + smoke test sentuh, 0 error |
 | Unity | 6000.3.29f1, 2D Built-In, Web build profile; Unity Pipeline 1.0.1 (CLI + MCP) |
 

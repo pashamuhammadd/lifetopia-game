@@ -95,6 +95,10 @@ namespace Lifetopia.TimeSystem
         /// <summary>Restores a saved snapshot; returns false (and keeps the current time) if the data is invalid.</summary>
         public bool TryRestoreState(GameClockData data, out string error) => Runner.Clock.TryRestore(data, out error);
 
+        /// <summary>Checks a saved snapshot on a scratch clock (nothing changes).</summary>
+        public bool ValidateState(GameClockData data, out string error) =>
+            new GameClock(Runner.Clock.Settings).TryRestore(data, out error);
+
         private void Create()
         {
             GameClockSettings settings = config != null ? config.Settings : GameClockSettings.Default;

@@ -99,6 +99,8 @@ namespace Lifetopia.UI
 
         public event Action Opened;
         public event Action Closed;
+        /// <summary>Raised after every successful trade (quests, auto-save).</summary>
+        public event Action<TradeRecord> Traded;
 
         public bool IsOpen { get; private set; }
         public bool CanOpen => _bound && !IsOpen && (gate == null || !gate.IsBlocked);
@@ -126,6 +128,7 @@ namespace Lifetopia.UI
 
             _profile = host.Profile;
             _service = new MarketService(config, _profile);
+            _service.Traded += OnTraded;
             _profile.Wallet.Changed += OnWalletChanged;
             _profile.Inventory.Changed += Refresh;
 
@@ -157,8 +160,11 @@ namespace Lifetopia.UI
             _bound = true;
         }
 
+        private void OnTraded(TradeRecord record) => Traded?.Invoke(record);
+
         private void OnDestroy()
         {
+            if (_service != null) _service.Traded -= OnTraded;
             if (_profile != null)
             {
                 _profile.Wallet.Changed -= OnWalletChanged;

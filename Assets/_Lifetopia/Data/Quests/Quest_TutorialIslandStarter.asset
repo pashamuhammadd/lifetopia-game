@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0675cdb883958094482eed4e8674b373, type: 3}
+  m_Name: Quest_TutorialIslandStarter
+  m_EditorClassIdentifier: Lifetopia.Runtime::Lifetopia.Quests.QuestDefinition
+  questId: tutorial_island_starter
+  title: Island Starter
+  steps:
+  - objective: 1
+    count: 1
+    text: Talk to Rio at his market.
+  - objective: 2
+    count: 1
+    text: Select the Hoe and till a farm plot.
+  - objective: 3
+    count: 1
+    text: Select Tropical Seeds and plant them.
+  - objective: 4
+    count: 1
+    text: Select the Watering Can and water the seeds.
+  - objective: 5
+    count: 1
+    text: Wait until the crop is ready, then harvest it.
+  - objective: 6
+    count: 1
+    text: Sell your harvest to Rio.
+  - objective: 7
+    count: 1
+    text: Buy a piece of furniture from Rio.
+  - objective: 8
+    count: 1
+    text: Go home, tap Decorate and place your new furniture.
+  rewardCoins: 50

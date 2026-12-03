@@ -19,8 +19,8 @@
     MinFreeMemoryGB  = 1.5
 
     # Version information shown on the loading screen (version.json).
-    GameVersion      = '0.3.6'
-    Milestone        = 'M3.6'
+    GameVersion      = '0.3.7'
+    Milestone        = 'M3.7'
     Channel          = 'Development Build'
 
     # Cloudflare Pages (existing project; the scripts never create projects or change domains).
