@@ -2,7 +2,7 @@
 
 Newest first. Versions follow `Tools/WebDeploy.config.psd1` (`GameVersion`). Details per milestone in `Progress/`.
 
-## 0.3.8 — M3.8-D Optimization & QA Foundation (2026-12-04; accepted by founder 16/16 on Preview; not on production until all of M3.8 is done)
+## 0.3.8 — M3.8-D Optimization & QA Foundation (closed 2026-12-04; accepted by founder 16/16; verified build `M3-08-D-20261204-0912-v` from `abcf23b` on Preview `97a21f7b`; not on production until all of M3.8 is done)
 ### Changed
 - Web build is smaller: Local build `Build/` 10.49 → 8.12 MiB (−22.5 %), Public 6.47 MiB. IL2CPP Optimize Size, managed stripping High, code optimization Disk Size, unused Unity splash logo texture removed.
 - Build badge: Release builds show "Playtest Build" (was always "Development Build"), with version, milestone, date, commit and `+local` for uncommitted source.

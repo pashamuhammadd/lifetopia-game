@@ -7,7 +7,13 @@
 async (page) => {
   const ORIGIN = 'http://127.0.0.1:8765';
   const errors = [], logs = [];
-  page.on('console', m => { const t = m.text(); if (m.type() === 'error') errors.push(t.slice(0, 200)); if (t.includes('[Lifetopia]')) logs.push(t.slice(0, 160)); });
+  // The raw version.json page makes the browser ask for /favicon.ico (404 on the test server): ignored.
+  page.on('console', m => { const t = m.text(); if (m.type() === 'error' && !(m.location().url || '').endsWith('/favicon.ico')) errors.push(t.slice(0, 200)); if (t.includes('[Lifetopia]')) logs.push(t.slice(0, 160)); });
+  // The same browser is reused across both phases: drop its HTTP cache so index.html of an earlier
+  // build is never reused (IndexedDB, where the save lives, is not touched by this).
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Network.clearBrowserCache');
+  await cdp.detach();
   await page.goto(ORIGIN + '/version.json');
   const oldVersion = JSON.parse(await page.evaluate(() => document.body.innerText));
   await page.evaluate(async () => {

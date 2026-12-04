@@ -279,6 +279,7 @@ Setelah rollback: `.\Tools\Verify-WebBuild.ps1 -Url https://play.lifetopiaworld.
 
 | Tanggal | Build | Deployment | Catatan |
 |---|---|---|---|
+| 2026-12-04 | `M3-08-D-20261204-0912-v` (Local, v0.3.8, **source `abcf23b`, dirty false**) | Preview `97a21f7b-6eb2-4208-bb7b-b7ddde93d785` (https://97a21f7b.lifetopia-play.pages.dev, alias preview) | Build terverifikasi dari commit yang disetujui; kode identik dengan build acceptance. Production tetap `853aa120` |
 | 2026-12-04 | `M3-08-D-20261204-0122` (Local, v0.3.8, source `5c21887` dirty) | Preview `925d945c-bce5-4ade-b52e-e645f14ce0b3` (https://925d945c.lifetopia-play.pages.dev) | Disetujui founder; founder acceptance 16/16 (termasuk HP). Production tetap `853aa120` (M3.7) sampai seluruh M3.8 selesai |
 
 ## 11d. Uji lokal & E2E (sejak M3.8-D)
@@ -287,9 +288,10 @@ Setelah rollback: `.\Tools\Verify-WebBuild.ps1 -Url https://play.lifetopiaworld.
 - Script Playwright di `Tools/E2E/` (jalankan lewat Playwright MCP `browser_run_code_unsafe` dengan `filename`; halaman default harus `about:blank` saat mengukur performa):
   - `perf-load-fps.js`: 3 cold load, FPS diam/jalan, error.
   - `perf-mobile-emulation.js`: **emulasi saja**, bukan data HP.
-  - `save-compat-1-capture.js` (build lama) lalu `save-compat-2-load.js` (build baru, origin sama): kompatibilitas save.
+  - `save-compat-1-capture.js` (build lama) lalu `save-compat-2-load.js` (build baru, origin sama): kompatibilitas save. Keduanya membersihkan HTTP cache Playwright dulu (IndexedDB tetap) dan mengabaikan 404 `/favicon.ico` dari halaman `version.json`.
   - `new-game-flow.js`: Menu → New Game → Delete & Restart → reload.
 - Semua E2E memakai browser Playwright sendiri pada origin uji atau URL preview; tidak pernah save pemain atau production.
+- Tes Unity tanpa Editor (hemat RAM): `Unity.exe -batchmode -projectPath <repo> -runTests -testPlatform EditMode|PlayMode -testResults <xml> -logFile <log>` (Editor harus tertutup, satu proses Unity).
 
 ## 12. Catatan untuk Claude (sesi berikutnya)
 

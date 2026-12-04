@@ -1,6 +1,6 @@
 # M3.8-D — Optimization & QA Foundation (2026-12-04)
 
-Status: **accepted by the founder 2026-12-04 (manual playtest 16/16 on Preview incl. phone).** Acceptance: §11. Commit, verified build and closure: §13. Production is unchanged (`853aa120`, M3.7) until all of M3.8 is done.
+Status: **CLOSED 2026-12-04.** Founder acceptance 16/16 on Preview incl. phone (§11); committed and pushed, verified build from the approved commit on Preview (§13). Production is unchanged (`853aa120`, M3.7) until all of M3.8 is done.
 
 ## Founder decisions (2026-12-04)
 - M3.8 is an official milestone, split into **M3.8-D** Optimization Foundation (this report), **M3.8-A** Visual & UI Polish (TextMeshPro approved), **M3.8-B** Character & Gameplay Animation (Maya and Kai move here), **M3.8-C** Audio System, and **M3.8 Final QA & Release** (after A, B and C).
@@ -136,6 +136,36 @@ Reported by the founder (not run by Claude): smooth loading; artwork quality not
 6. Keep the PlayMode test assembly and the browser E2E tests.
 7. Production stays on M3.7 until all of M3.8 is finished.
 8. Commit + push of the safe M3.8-D changes to `origin/main` approved; a verified Local build from that commit may go to Cloudflare Preview after all checks.
+
+## 13. Commit, verified build and closure (2026-12-04)
+| Item | Value |
+|---|---|
+| Implementation commit | `4a61d53` feat(m3.8-d): web build optimization, build traceability and QA foundation |
+| Documentation commit | `abcf23b` docs(m3.8-d): record founder acceptance 16/16 and decisions; add M3.8 milestone |
+| Closure commit | docs + E2E script fixes, see `git log` (after `abcf23b`) |
+| Push | `5c21887..abcf23b` to `origin/main` |
+| Staging | explicit paths only (no `git add -A`). Public `Web.asset` = HEAD + the 4 optimization lines via `git hash-object -w` + `git update-index --cacheinfo` (no GameplayPrototype, `preloadedAssets` unchanged). Secret scan 559 files clean; 0 public references to local GUIDs; no PNG/scene/build/screenshot/backup staged. Test fixture checked: game state only (item ids, coins, clock, farm, house, quest), no personal data |
+| **Verified Local build** | **`M3-08-D-20261204-0912-v`** from `abcf23b`: `Build/` 8,518,928 B (**8.12 MiB**), folder 8.27 MiB |
+| version.json | schema 2, channel Release, commit `abcf23b` (`source.commit` = full SHA `abcf23b5c10d…`), **`dirty: false`** honestly (no uncommitted source in Assets/Packages/ProjectSettings), `localOverrides`: `Web.asset` (differs from commit, sha256 `35c1b607…`), `localContent`: 533 files (fingerprint `e52dc5b4…`), build Release / DiskSize / OptimizeSize / High |
+| Same code as accepted build | `wasm.br`, `framework.js.br`, `loader.js` byte-identical to the accepted build `M3-08-D-20261204-0122`; `data.br` differs by 454 bytes (build metadata) |
+| **Verified Public build** | **`M3-08-D-public-20261204-0916-v`** from `abcf23b`: `Build/` 6,781,945 B (**6.47 MiB**), `dirty: false`; loads, walk + bag, 0 errors, badge "Playtest Build v0.3.8 · M3.8-D · 2026-12-04 · abcf23b"; data contains no local art (only public item ids / placeholder keys match local file names) |
+| Builds | One at a time, Editor closed; started only with ≥1.5 GB free RAM (the build script refused once at 1.47 GB; waited, no `-IgnoreLowMemory`) |
+| **Preview** | **https://97a21f7b.lifetopia-play.pages.dev** (alias https://preview.lifetopia-play.pages.dev), deployment **`97a21f7b-6eb2-4208-bb7b-b7ddde93d785`**, source `abcf23b`, dirty false. Load 3.5 s over the internet, 60 FPS, 0 errors |
+| Production | unchanged: `853aa120` (M3.7, build `M3-07-20261203-2232`) |
+
+### Tests re-run on the approved commit / verified build
+| Test | Result |
+|---|---|
+| EditMode (Unity batchmode, Editor closed) | **246/246** passed |
+| PlayMode (Unity batchmode) | **12/12** passed (includes quest reward paid once + not again after reload, M3.7 save fixture, New Game, input lock) |
+| Browser save compatibility M3.7 → verified build | **pass** (Save loaded, hotbar + coins kept, rewritten readable, M3.7 save → backup, 0 errors) — confirms High managed stripping does not break JsonUtility save/load |
+| Browser New Game (real clicks) | **pass** |
+| Browser load/FPS (desktop, localhost, 3 runs) | load median 1183 ms (laptop low on free RAM during the run), 60 / 60 FPS, 0 errors |
+
+E2E script fixes made during this run (committed in the closure commit): `save-compat-1/2` clear the Playwright HTTP cache first (an earlier build's cached `index.html` pointed at a missing loader) and ignore the browser's own `/favicon.ico` 404 on the raw `version.json` page.
+
+### Closure
+M3.8-D is **closed**: founder acceptance 16/16 and the verified build passed every check. The verified build runs the same code as the accepted one, so no extra founder playtest is required; an optional quick look at the new preview is welcome. Production stays on M3.7 until all of M3.8 is done.
 
 ## 12. Recommended next step (written before acceptance)
 Founder acceptance of the preview, then approval of the commit (stage explicitly, apply the four public `Web.asset` lines via hash-object). After that: rebuild the Local build from the approved commit. Then start **M3.8-A Visual & UI Polish** (TextMeshPro) only with founder instruction.
