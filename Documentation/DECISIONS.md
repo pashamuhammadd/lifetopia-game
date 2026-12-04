@@ -52,6 +52,21 @@ M2 is closed as a **calibration milestone** with the exceptions below. The Art B
 | UI text | ASCII only in UI strings until a licensed font is bundled (built-in Web font lacks e.g. en dash) |
 | Web builds | Build once per milestone when features are stable; close the Unity Editor (or build in batchmode) on the 8 GB dev laptop |
 
+## M3.8-D optimization & QA decisions — 4 December 2026 (founder approved; accepted 16/16)
+| Topic | Working choice |
+| --- | --- |
+| M3.8 structure | Official milestone: M3.8-D Optimization & QA Foundation → M3.8-A Visual & UI Polish (TextMeshPro approved) → M3.8-B Character & Gameplay Animation (Maya and Kai move here) → M3.8-C Audio System → M3.8 Final QA & Release (only after A, B, C). M4 not started |
+| Unity CLI | Founder first asked to stay on 1.2.0; Windows updated the package to 1.3.0 outside the session. **Founder decision 2026-12-04: keep 1.3.0 (works)** |
+| Web code settings | IL2CPP OptimizeSize, managed stripping High, code optimization DiskSize (no LTO), splash logo off. Exceptions (ExplicitlyThrown), wasm2023 (off), memory and quality unchanged |
+| Textures | **Founder: keep RGBA32** for artwork quality (measured: compression error on soft edges and alpha; a single format forces software fallback on the other platform). Sprite Atlas and texture compression postponed until there is a need and stronger evidence of benefit (T-67) |
+| Sprite Atlas | Not used (measured: ≈18 MiB atlas pages vs ≈7.9 MiB sprites for 3 fewer batches) |
+| version.json | Schema 2: honest `dirty` from uncommitted source; intentional local config (`Web.asset`) and local art recorded separately as `localOverrides` / `localContent` with SHA-256 fingerprints; channel from the build profile; deploy record uses the build's own commit/dirty |
+| Build label | Release builds show "Playtest Build", development builds "Development Build"; `+local` marks a dirty source |
+| Release build | The build for acceptance/production must come from the commit the founder approved; builds before that are labelled dirty |
+| Tests | PlayMode tests use the public FirstPlayable scene so they run from a clean public clone; Editor save keys are backed up and restored; browser tests run only in Playwright's isolated browser on a local test origin or the preview URL, never on a player's browser or production save |
+| Preview / production | Founder approved the M3.8-D Local build on Cloudflare Preview after all checks. **Production stays on M3.7 (`853aa120`) until all of M3.8 is finished** |
+| Kept (founder 2026-12-04) | IL2CPP Optimize Size, stripping High, Disk Size; `version.json` schema 2 + "Playtest Build" label; PlayMode test assembly + browser E2E tests |
+
 ## M3.7 quest & local save decisions — 3 December 2026 (founder approved; accepted 20/20, milestone closed)
 | Topic | Decision |
 |---|---|

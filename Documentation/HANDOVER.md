@@ -1,6 +1,6 @@
 # Lifetopia World — Development Handover
 
-Terakhir diperbarui: **3 Desember 2026** (penutupan M3.7). Seluruh gameplay M3 selesai; milestone berikutnya menunggu instruksi founder. Penjelasan untuk founder dalam bahasa Indonesia; UI game bahasa Inggris.
+Terakhir diperbarui: **4 Desember 2026** (M3.8-D diterima founder 16/16; commit, build terverifikasi, dan penutupan: lihat §1). Penjelasan untuk founder dalam bahasa Indonesia; UI game bahasa Inggris.
 
 ---
 
@@ -8,14 +8,14 @@ Terakhir diperbarui: **3 Desember 2026** (penutupan M3.7). Seluruh gameplay M3 s
 | Item | Nilai |
 |---|---|
 | Milestone terakhir | **M3.7 Quest & Local Save — DITUTUP 03-12-2026** (founder acceptance 20/20 di production, termasuk HP nyata) |
-| Sedang berjalan | Tidak ada. Berikutnya kandidat **M4 Vertical slice** (lihat §8), menunggu founder |
-| Production | https://play.lifetopiaworld.io = deployment **`853aa120`**, build **`M3-07-20261203-2232`** (v0.3.7 M3.7, art asli, 10,63 MiB) — 03-12-2026 atas instruksi founder, tanpa preview |
+| Sedang berjalan | **M3.8-D Optimization & QA Foundation** — diterima founder 04-12-2026 (playtest manual 16/16 di Preview termasuk HP); commit + push disetujui. Laporan: `Progress/M3-08-D-optimization.md`. M3.8 resmi: D → A (Visual & UI, TextMeshPro) → B (Animasi, Maya & Kai) → C (Audio) → Final QA & Release |
+| Production | **Tetap M3.7 sampai seluruh M3.8 selesai (keputusan founder 04-12-2026).** https://play.lifetopiaworld.io = deployment **`853aa120`**, build **`M3-07-20261203-2232`** (v0.3.7 M3.7, art asli, 10,63 MiB) — 03-12-2026 atas instruksi founder, tanpa preview |
 | Rollback target | **`a063dbd4`** (M3.6 + favicon, build `M3-06-20261202-1332`); sebelumnya `8c7e39de` (M3.6 asli) |
-| Preview terakhir | `aaa1b7ea` (M3.6, build `M3-06-20261127-1037`). M3.7 tidak memakai preview (keputusan founder) |
+| Preview terakhir | **`925d945c-bce5-4ade-b52e-e645f14ce0b3`** (04-12-2026) build `M3-08-D-20261204-0122` (v0.3.8 M3.8-D, art asli, `Build/` 8,12 MiB, source `5c21887` dirty) — https://925d945c.lifetopia-play.pages.dev |
 | Kode | `main` di GitHub; commit fitur M3.7 `e1ef1e1` + commit dokumentasi penutupan sesudahnya (lihat `git log`) |
-| Automated tests | **EditMode 246/246** (terakhir dijalankan 03-12-2026, batch mode). Tidak ada PlayMode test assembly |
-| Public Web Build | `M3-06-public-20261127-final` (kode final, placeholder): sukses, 8,83 MiB, verifikasi + smoke test sentuh, 0 error |
-| Unity | 6000.3.29f1, 2D Built-In, Web build profile; Unity Pipeline 1.0.1 (CLI + MCP) |
+| Automated tests | **EditMode 246/246** + **PlayMode 12/12** (`Lifetopia.Tests.PlayMode`, 04-12-2026) + E2E browser `Tools/E2E/` (kompatibilitas save M3.7, New Game, performa) |
+| Public Web Build | `M3-08-D-public-20261204-0114` (placeholder): sukses, `Build/` 6,47 MiB, verifikasi + smoke test, 0 error, tanpa art lokal |
+| Unity | 6000.3.29f1, 2D Built-In, Web build profile; Unity Pipeline 1.0.1. Unity CLI **1.3.0** (ter-update otomatis oleh Windows 03-12-2026; founder memutuskan dipertahankan 04-12-2026) |
 
 ## 2. Milestone selesai
 | Gate | Isi | Laporan |
@@ -59,7 +59,7 @@ Terakhir diperbarui: **3 Desember 2026** (penutupan M3.7). Seluruh gameplay M3 s
 | Isi | Lokasi |
 |---|---|
 | Paket aset asli dari founder | folder saudara repo: `lifetopia-m2-a0-static`, `lifetopia-m2-a0-02-animation`, `lifetopia-gameplay-assets-01-ab`, `lifetopia-gameplay-assets-01-cde`, `lifetopia-npc-assets-01`, `lifetopia-housing-assets-01`, `lifetopia-artwork` |
-| Backup | `lifetopia-m2-local-art-backup`, `lifetopia-m3-3-scene-backup-20261126-1600`, `lifetopia-m3-4-backup-20261126-1823`, **`lifetopia-m3-6-local-backup-20261127`** (semua file lokal yang di-exclude + `Web.asset` lokal, 830 file, hash HousingPack01 identik) |
+| Backup | `lifetopia-m2-local-art-backup`, `lifetopia-m3-3-scene-backup-20261126-1600`, `lifetopia-m3-4-backup-20261126-1823`, **`lifetopia-m3-8-d-backup-20261204`** (535 file lokal + `Web.asset` lokal + ProjectSettings + SHA256SUMS, 04-12-2026), `lifetopia-m3-6-local-backup-20261127` (semua file lokal yang di-exclude + `Web.asset` lokal, 830 file, hash HousingPack01 identik) |
 | Build Web | `Builds/Web/<BuildName>/` di dalam repo (di-ignore) |
 
 ## 6. Prosedur
@@ -70,7 +70,8 @@ Semua dari root repo, Windows PowerShell. Detail: `WEB-DEPLOYMENT.md`.
 - **Preview** (perlu persetujuan founder per deploy): `.\Tools\Deploy-Web.ps1 -SkipBuild -BuildPath Builds/Web/<Name> -ArtworkApproved` → cek production ID tidak berubah.
 - **Production** (perlu persetujuan founder, build yang sama dengan preview yang diuji): bandingkan MD5 file build vs preview (`curl -H "Accept-Encoding: br"`), lalu `.\Tools\Deploy-Web.ps1 -Production -SkipBuild -BuildPath Builds/Web/<Name> -ArtworkApproved -ConfirmProduction lifetopia-play`, lalu `Verify-WebBuild -Url https://play.lifetopiaworld.io` + `version.json`.
 - **Rollback** (hanya dengan persetujuan): dashboard Cloudflare → deployment `94abb7f9` → "Rollback to this deployment", atau deploy ulang folder build M3.5 (`WEB-DEPLOYMENT.md` §8).
-- **Uji lokal build:** server statis kecil yang mengirim `Content-Encoding: br` untuk `*.br` (Python `http.server` subclass); jangan `file://`.
+- **Uji lokal build:** `python -I Tools/Web/serve_build.py Builds/Web/<Name> 8765` (127.0.0.1, `Content-Encoding: br`); jangan `file://`. E2E di `Tools/E2E/` dijalankan lewat Playwright MCP (`browser_run_code_unsafe` dengan `filename`), selalu di origin uji / preview, tidak pernah di save pemain.
+- **PlayMode tests:** Editor terbuka, `unity test run` mode PlayMode (±3 menit); test mem-backup dan mengembalikan key `lifetopia.save.*` di Editor.
 - **Unity Editor + MCP:** buka Editor dengan `Unity.exe -projectPath <repo>`; MCP siap ±40 s. Injeksi keyboard di Play Mode perlu `editorInputBehaviorInPlayMode = AllDeviceInputAlwaysGoesToGameView` (kembalikan setelahnya) dan jendela Unity fokus; jam berhenti saat Editor tidak fokus (T-31). Uji keyboard/waktu paling andal di browser (Playwright).
 
 ## 7. Kendala & backlog (lengkap: `BACKLOG.md`)
@@ -79,12 +80,14 @@ Semua dari root repo, Windows PowerShell. Detail: `WEB-DEPLOYMENT.md`.
 - **V-3 / T-47 / T-55 / T-64:** gamepad belum diuji.
 - **T-58 / T-59 / T-60:** `table_west` terlalu kecil; varian west lain dan dekor cadangan belum aktif/berharga.
 - **T-62:** bed dekoratif (belum ada tidur/skip hari).
-- **T-1 / T-23 / T-43:** atlas + kompresi tekstur (ukuran build 10,5 MiB).
+- **T-1 / T-23 / T-43:** dievaluasi di M3.8-D: atlas ditolak, kompresi tidak dipakai (diukur), optimasi kode dipakai → Local 8,12 MiB. Opsi lanjutan: build ganda DXT+ASTC (T-67).
 - **T-2:** `Web.asset` `preloadedAssets` berubah tiap build (alasan versi lokal tidak di-commit).
-- **T-18 / T-65:** belum ada PlayMode test assembly.
+- **T-18 / T-65:** PlayMode test assembly ada sejak M3.8-D. **T-70:** stripping High → jalankan ulang E2E save/UI tiap milestone.
 - **T-45 / T-54 / T-63:** SFX; **T-42 / T-46 / T-53:** animasi aksi/NPC.
 
 ## 8. Rekomendasi milestone berikutnya (usulan, menunggu founder)
+**Update 04-12-2026:** founder menetapkan M3.8 (D → A → B → C → Final QA) sebelum M4. Setelah acceptance M3.8-D: commit yang disetujui (versi publik `Web.asset` diberi 4 baris optimasi lewat hash-object, lihat laporan M3.8-D §3), build Local ulang dari commit itu, lalu M3.8-A hanya atas instruksi founder.
+
 Semua butir gameplay M3 di roadmap (farming, fishing, inventory, market, quest tutorial, local save) sudah selesai. Gate berikutnya di `DEVELOPMENT-ROADMAP.md` adalah **M4 Vertical slice**: loop 5–8 menit di desa tropis, dengan bukti berupa tes browser end-to-end, target 5 playtester independen, dan log defect serta data perangkat nyata.
 Usulan urutan (founder yang memutuskan):
 1. **Pengukuran perangkat dulu (G-1):** catat model HP, browser, waktu load, FPS, dan memori di Android Chrome dan iOS Safari. Ini syarat bukti M4, dan ukuran build 10,6 MiB bisa jadi masalah di HP.
@@ -97,6 +100,6 @@ Usulan urutan (founder yang memutuskan):
 1. Baca `CLAUDE.md`, **file ini**, lalu `DECISIONS.md`, `DEVELOPMENT-ROADMAP.md`, `BACKLOG.md`, laporan milestone terakhir (`Progress/M3-07-quest-save.md`), `WEB-DEPLOYMENT.md`.
 2. Jalankan `git status`, `git log --oneline -5`; bila ada perubahan, hanya `Web.asset` lokal yang boleh berubah (memang lokal).
 3. Cek Unity (Editor tertutup bila tidak dipakai) dan RAM.
-4. Konfirmasi production masih `M3-07-20261203-2232` (`https://play.lifetopiaworld.io/version.json`).
+4. Konfirmasi production masih `M3-07-20261203-2232` (`https://play.lifetopiaworld.io/version.json`) sampai founder menyetujui pengganti.
 5. **Jangan mulai milestone berikutnya** sebelum founder memberi instruksi dan (bila ada) paket aset/prompt baru. Sampaikan rencana singkat + milestone saat mulai.
 6. Aturan tetap: tidak commit/push/deploy tanpa persetujuan eksplisit; tidak mengubah `lifetopia-platform`, database produksi, Web3, atau multiplayer; artwork original tidak ke GitHub.

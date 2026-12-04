@@ -6,7 +6,7 @@ Source: `Progress/M2-art-calibration-final.md`, `DECISIONS.md` (M2 calibration d
 ## Release gates (P0)
 | ID | Item | Notes |
 |---|---|---|
-| G-1 | Real-phone test: Android Chrome + iOS Safari minimum | FPS, memory, touch, rotate overlay, safe area, load time. Emulation results do not count. **2026-11-26: founder-reported manual playtest on one real phone passed 10/10 functional checks** (build `M3-02-20261126-1527`). Still open: record device model + browser, cover both Android Chrome and iOS Safari, measure FPS, memory and load time **2026-11-26 (M3.3): founder-reported phone playtest of farming 12/12 passed;** device performance measurement (model, browser, FPS, memory, load time) still open (founder request). **2026-11-26 (M3.4): founder-reported Preview playtest incl. real phone 15/15 passed;** device performance measurement and **iOS Safari test** still open (founder request). **2026-11-26 (M3.5): founder-reported Preview playtest incl. real phone 16/16 passed;** device performance measurement and iOS Safari still open (kept at M3.5 close). **2026-11-27 (M3.6): founder-reported Preview playtest incl. phone 18/18 passed;** device metrics and iOS Safari still open. **2026-12-03 (M3.7): founder-reported production playtest incl. real phone 20/20 passed;** model/browser/load time not recorded, device metrics and iOS Safari still open |
+| G-1 | Real-phone test: Android Chrome + iOS Safari minimum | FPS, memory, touch, rotate overlay, safe area, load time. Emulation results do not count. **2026-11-26: founder-reported manual playtest on one real phone passed 10/10 functional checks** (build `M3-02-20261126-1527`). Still open: record device model + browser, cover both Android Chrome and iOS Safari, measure FPS, memory and load time **2026-11-26 (M3.3): founder-reported phone playtest of farming 12/12 passed;** device performance measurement (model, browser, FPS, memory, load time) still open (founder request). **2026-11-26 (M3.4): founder-reported Preview playtest incl. real phone 15/15 passed;** device performance measurement and **iOS Safari test** still open (founder request). **2026-11-26 (M3.5): founder-reported Preview playtest incl. real phone 16/16 passed;** device performance measurement and iOS Safari still open (kept at M3.5 close). **2026-11-27 (M3.6): founder-reported Preview playtest incl. phone 18/18 passed;** device metrics and iOS Safari still open. **2026-12-03 (M3.7): founder-reported production playtest incl. real phone 20/20 passed;** model/browser/load time not recorded, device metrics and iOS Safari still open. **2026-12-04 (M3.8-D):** only Chromium phone emulation measured (load 26.8 → 20.9 s, CPU ×4, ~4 Mbit/s); real-phone metrics still open. **2026-12-04 (M3.8-D): founder-reported Preview playtest incl. phone 16/16 passed;** model/browser/FPS/memory not recorded, iOS Safari still open |
 | G-2 | Art distribution rights review (A0 + A0-02) | **Partly decided 2026-11-26:** publishing inside Web builds on Cloudflare Pages approved by founder. PNGs, masters and backups stay out of the GitHub repository (still local-only) |
 | G-3 | Repo license decision | Public repo ≠ open source; owner decision |
 
@@ -33,14 +33,14 @@ Source: `Progress/M2-art-calibration-final.md`, `DECISIONS.md` (M2 calibration d
 ## Technical debt
 | ID | Pri | Item |
 |---|---|---|
-| T-1 | P1 | Sprite Atlas + texture compression for character frames/props (48 frames ≈ 3 MiB uncompressed); verify transparency after compression |
+| T-1 | P1 | Sprite Atlas + texture compression for character frames/props (48 frames ≈ 3 MiB uncompressed); verify transparency after compression. **Evaluated in M3.8-D (2026-12-04):** atlas rejected (≈18 MiB pages vs ≈7.9 MiB sprites, batches only 33→30); compression measured (DXT5/ASTC/ETC2 colour and alpha error, single format forces software fallback on the other platform) → keep RGBA32. Follow-up option: T-67 |
 | T-2 | P1 | `Web.asset` `preloadedAssets` line flips on every build (Input System build processor); keep out of commits or find a stable fix |
 | T-3 | P1 | Mobile camera zoom/readability: character ≈ 58 CSS px at 844×390; decide after G-1 |
 | T-4 | P2 | `PlaceholderCharacterView` + greybox `Body`/`Label_TEMP` remain (disabled) on `Player_A0`; remove when the greybox `FirstPlayable` scene is retired |
 | T-5 | P2 | Two scenes with overlapping content (`FirstPlayable` greybox, `ArtCalibration`); choose the M3 base scene |
-| T-6 | P2 | Editor automation: keyboard injection breaks after the Editor loses focus (Input System background reset); tests need Play Mode restart — consider PlayMode test assembly instead of ad-hoc scripts |
+| T-6 | P2 | (Partly addressed M3.8-D: PlayMode assembly + browser E2E) Editor automation: keyboard injection breaks after the Editor loses focus (Input System background reset); tests need Play Mode restart — consider PlayMode test assembly instead of ad-hoc scripts |
 | T-7 | P2 | PlayMode automated tests for animation state (currently EditMode for math + scripted Play Mode checks) |
-| T-8 | P2 | Unity Personal splash shown at start (licence-dependent) |
+| T-8 | – | ~~Unity splash~~ disabled earlier (`6ba57a5`); M3.8-D also removed the still-packed splash logo texture (−2.7 MB uncompressed) (closed) |
 | T-9 | P2 | Fonts: legacy Text; move to TextMeshPro with a licensed font |
 | T-10 | P2 | Git LFS quota check before committing bulk art |
 | T-11 | P1 | UI font: LegacyRuntime (Arial) → licensed Fredoka + Nunito Sans via TextMeshPro (with T-9) |
@@ -50,11 +50,11 @@ Source: `Progress/M2-art-calibration-final.md`, `DECISIONS.md` (M2 calibration d
 | T-15 | P2 | Hotbar selection has no "use" action yet (farming/fishing milestones) |
 | T-16 | P1 | **Done in M3.7 (closed 2026-12-03):** save loads the profile, starter kit only for a new game. Was: `PlayerProfileHost` always starts a new profile; local save must load `PlayerProfileData` and grant the starter kit only when no save exists |
 | T-17 | P2 | Gamepad / Tab navigation in inventory UI |
-| T-18 | P2 | Move ad-hoc Editor regression scripts to a PlayMode test assembly (with T-6/T-7) |
+| T-18 | – | ~~PlayMode test assembly~~ **Done in M3.8-D (2026-12-04):** `Lifetopia.Tests.PlayMode`, 12 tests on the public FirstPlayable scene (save/restore, backup recovery, inventory/coins, farm, housing transition, furniture, quest + double reward, New Game, input lock, M3.7 save fixture) (closed; founder accepted M3.8-D 2026-12-04) |
 | T-20 | P2 | Touch Interact button looks "active" while the bag is open (M1 modal behaviour meant for dialogue); hide/dim for non-dialogue modals |
 | T-21 | P1 | Built-in Web font lacks some glyphs (en dash showed as "Hotbar: 15"); use ASCII until T-11; rebuild Web to confirm the "1-5" fix |
 | T-22 | P1 | Dev laptop has 8 GB RAM; with the Editor open only 0.2–0.6 GB was free and the M3.1 Web build took 22.7 min (wasm link/`wasm-opt`) and the first browser load stalled at 90 %. Build once per milestone, with the Editor closed or in batchmode; close other apps before Web tests |
-| T-23 | P2 | Web build optimisation to evaluate (each needs founder approval and a before/after measurement): IL2CPP code generation "Optimize Size", managed stripping level, texture compression/atlas (T-1), unused modules; current total 9.31 MiB |
+| T-23 | – | **Done in M3.8-D (2026-12-04):** IL2CPP OptimizeSize, managed stripping High, code DiskSize, splash logo removed → Local 10.49 → 8.12 MiB; unused modules: engine code stripping already on. Was: Web build optimisation to evaluate (each needs founder approval and a before/after measurement): IL2CPP code generation "Optimize Size", managed stripping level, texture compression/atlas (T-1), unused modules; current total 9.31 MiB |
 | T-24 | P2 | Consider a CI/remote machine for Web builds so local RAM limits do not block milestone checks. M3.2: first batchmode attempt was killed for low memory; second (Editor closed, 1.8 GB free) succeeded in 13.6 min |
 | T-25 | P2 | Day/night is one full-screen tint; no local night lights (lanterns/windows). If needed, simple additive glow sprites — not real-time lighting |
 | T-26 | P2 | Day/night overlay also tints camera background outside the map (not visible while the camera is clamped to the map) |
@@ -82,13 +82,13 @@ Source: `Progress/M2-art-calibration-final.md`, `DECISIONS.md` (M2 calibration d
 | T-49 | P3 | Beach sand reuses the path texture (C15); dedicated sand/grass transition and beach decoration could follow |
 | T-50 | P2 | Fishing mini-game balancing after playtest (zone width/position, marker speed, bite delay); start values approved, all in Inspector |
 | T-51 | P3 | "INFO" label on the sign is still the placeholder TextMesh positioned on the board art |
-| T-43 | P2 | Gameplay Pack 01 sprites imported uncompressed for calibration; atlas + compression after review (see T-23) |
+| T-43 | P2 | Gameplay Pack 01 sprites imported uncompressed for calibration; atlas + compression after review (see T-23). **M3.8-D: measured and kept uncompressed** (see T-1, T-67) |
 | T-44 | P3 | Virtual joystick can cover the left plot column when the farm is at the left screen edge on phones |
 | T-52 | P1 | **Done in M3.7 (closed 2026-12-03).** Local progress save must include coins and market results (part of T-41); reload still resets the session (kept at M3.5 close) |
 | T-53 | P3 | Rio/NPC idle breathing (optional, feet fixed) and a small trade animation/feedback; with T-42/T-46 character action animations (kept at M3.5 close) |
 | T-54 | P2 | Market sound effects (buy, sell, refused) with the mute option (with T-45/T-46b) (kept at M3.5 close) |
 | T-55 | P2 | (kept at M3.5 close) Gamepad for the market (stick = navigate, South = confirm, Start = close; Tab has no gamepad equivalent yet); part of V-3 |
-| T-56 | P3 | Place Maya and Kai (assets imported locally, not in game) in a later milestone |
+| T-56 | P2 | Place Maya and Kai (assets imported locally, not in game) — **scheduled for M3.8-B** (founder 2026-12-04) |
 | T-57 | P1 | **Done in M3.7 (closed 2026-12-03).** (M3.6) House layout persistence: `HouseLayoutData` (versioned, validated `TryLoad`) is ready; store it with the M3.7 local save (with T-41/T-52). Reload still resets the house |
 | T-58 | P2 | (M3.6) Art QC: `bed_north` calibrated 2026-11-27 with uniform visual scale 1.3 (founder). Still open: `table_west` much smaller than `table_north` — calibrate/re-export before enabling more rotations; a re-exported bed_north at final size would let the scale return to 1.0 |
 | T-59 | P2 | (M3.6) Enable west variants for table/stool/chair/wardrobe/bookshelf/chest after art calibration; currently reserve |
@@ -97,8 +97,14 @@ Source: `Progress/M2-art-calibration-final.md`, `DECISIONS.md` (M2 calibration d
 | T-62 | P2 | (M3.6) Bed is decorative only: no sleep/skip-day without founder approval |
 | T-63 | P2 | (M3.6) Housing SFX (place, store, invalid) and placement animation (with T-45) |
 | T-64 | P2 | (M3.6) Gamepad for Decorating Mode (bindings via NavigateInput/UiSubmit exist, untested; part of V-3) |
-| T-65 | P2 | (M3.6) PlayMode test assembly for scene transitions/decorating (currently scripted Play Mode checks via MCP; with T-18) |
+| T-65 | – | ~~PlayMode test for scene transitions/decorating~~ **Done in M3.8-D:** house enter/exit and furniture placement persistence in the PlayMode assembly; Decorating-mode UI input itself still manual (closed; founder accepted M3.8-D 2026-12-04) |
 | T-66 | P3 | (M3.6) Market "Owned" shows bag count only; placed furniture not counted |
+| T-67 | P3 | (M3.8-D, **postponed by founder 2026-12-04** until a need and stronger evidence) Optional dual-format Web build (DXT for desktop, ASTC for phones, picked in `index.html`) — saves up to ~1.5 MiB download but costs a second build and visible compression error on soft edges; only after real-phone data (G-1) |
+| T-68 | P2 | (M3.8-D) wasm2023 target not enabled (browser support decision); re-evaluate with device data |
+| T-69 | P2 | (M3.8-D) Editor-only: scenes loaded via `EditorSceneManager` have build index −1, so New Game's reload by build index logs "Cannot load scene" in PlayMode tests (asserted); the real build reloads correctly (browser E2E). Consider reloading by scene path |
+| T-70 | P1 | (M3.8-D) Managed stripping High: re-run save/load + new UI E2E after every milestone; add `link.xml` only if something reflective is stripped |
+| T-71 | – | ~~Unity CLI 1.3.0 auto-update~~ founder decision 2026-12-04: keep 1.3.0 (closed) |
+| T-72 | P2 | (M3.8-D) E2E click positions are tied to the 1280×720 menu layout; update after M3.8-A UI changes |
 | T-19 | P2 | `Data/` is now partly public (`Data/Items`); `Data/Characters` stays local — keep `.git/info/exclude` in sync |
 
 ## Item icons to produce (M3.1, Art Bible §05: 128×128, 12 px padding)

@@ -173,16 +173,25 @@ Dibuat otomatis per deploy oleh `New-LtHeadersContent` sesuai kompresi build. Co
 
 ## 6. Informasi versi
 
-`Build-Web.ps1` menulis `version.json`:
+`Build-Web.ps1` menulis `version.json` **schema 2** (sejak M3.8-D, disetujui founder 04-12-2026):
 
 ```json
-{ "product": "Lifetopia World", "channel": "Development Build", "version": "0.3.2", "milestone": "M3.2",
-  "buildName": "M3-02-20261126-1530", "buildDate": "2026-11-26T08:30:00Z", "commit": "79cbae8", "dirty": true,
-  "contentMode": "local-art", "unity": "6000.3.29f1" }
+{ "schema": 2, "product": "Lifetopia World", "channel": "Release", "version": "0.3.8", "milestone": "M3.8-D",
+  "buildName": "M3-08-D-20261204-0122", "buildDate": "2026-12-03T18:24:33Z", "variant": "Local",
+  "contentMode": "local-art", "commit": "5c21887", "dirty": true,
+  "source": { "commit": "<sha 40 karakter>", "branch": "main", "dirty": true, "dirtyFiles": ["M Assets/..."],
+              "dirtyFingerprint": "<sha256>", "sourceChangedDuringBuild": false },
+  "localOverrides": [ { "path": "Assets/_Lifetopia/Settings/BuildProfiles/Web.asset", "differsFromCommit": true, "sha256": "<sha256>" } ],
+  "localContent": { "files": 533, "fingerprint": "<sha256>" },
+  "build": { "configuration": "Release", "codeOptimization": "DiskSize", "il2cppCodeGeneration": "OptimizeSize", "managedStripping": "High" },
+  "unity": "6000.3.29f1" }
 ```
 
-- Template menampilkannya di layar loading: "Lifetopia World / Development Build · v0.3.2 · M3.2 / Built 2026-11-26".
-- Setelah game termuat, muncul label 10 px semi-transparan di kanan bawah ("Dev Build v0.3.2 · M3.2 · 2026-11-26"). Label tidak menangkap klik maupun sentuhan.
+- **Snapshot source diambil sebelum Unity mulai.** `dirty` = ada perubahan source yang belum di-commit di `SourcePaths` (`Assets`, `Packages`, `ProjectSettings`). Bila source berubah selama build, `dirty` menjadi true (`sourceChangedDuringBuild`). Jangan pernah mengubah `dirty` secara manual.
+- Konfigurasi lokal yang disengaja (`LocalOverrideFiles`, kini `Web.asset`) dan art lokal (semua file Git-ignored di `Assets/`) **tidak** membuat `dirty` true; keduanya dicatat terpisah dengan SHA-256 di `localOverrides` / `localContent`.
+- `channel` dibaca dari build profile (Release/Development), bukan dari config.
+- `Deploy-Web.ps1` memakai commit dan `dirty` dari `version.json` build itu untuk `wrangler --commit-hash/--commit-dirty` dan `deploy-history.csv`.
+- Template menampilkan label kecil di kanan bawah: Release → **"Playtest Build v0.3.8 · M3.8-D · 2026-12-03 · 5c21887"**, Development → "Development Build …"; `+local` ditambahkan bila source dirty. Label tidak menangkap klik maupun sentuhan.
 - Jika `version.json` tidak ada, tidak ada yang tampil dan tidak ada error.
 - Ubah versi atau milestone di `Tools/WebDeploy.config.psd1` (`GameVersion`, `Milestone`), atau per build lewat `-GameVersion` / `-Milestone`.
 - `productName` di Player Settings sengaja **tidak** diubah, karena merupakan identitas project. Judul tab ditulis langsung di template.
@@ -265,6 +274,22 @@ Setelah rollback: `.\Tools\Verify-WebBuild.ps1 -Url https://play.lifetopiaworld.
 |---|---|---|---|
 | 2026-12-03 | `M3-07-20261203-2232` (Local, v0.3.7) | **Production `853aa120`** (play.lifetopiaworld.io) | Atas instruksi founder langsung ke production tanpa preview; rollback target `a063dbd4`. Satu 404 sementara untuk `wasm.br` di domain kustom, 200 sekitar 1 menit kemudian. Founder acceptance di production termasuk HP nyata: 20/20 |
 | 2026-12-02 | `M3-06-20261202-1332` (Local, v0.3.6 + favicon) | Production `a063dbd4` | Favicon resmi + splash Unity dimatikan (commit `6ba57a5`); kini rollback target M3.7 |
+
+## 11c. Riwayat deployment M3.8
+
+| Tanggal | Build | Deployment | Catatan |
+|---|---|---|---|
+| 2026-12-04 | `M3-08-D-20261204-0122` (Local, v0.3.8, source `5c21887` dirty) | Preview `925d945c-bce5-4ade-b52e-e645f14ce0b3` (https://925d945c.lifetopia-play.pages.dev) | Disetujui founder; founder acceptance 16/16 (termasuk HP). Production tetap `853aa120` (M3.7) sampai seluruh M3.8 selesai |
+
+## 11d. Uji lokal & E2E (sejak M3.8-D)
+
+- Server uji: `python -I Tools/Web/serve_build.py Builds/Web/<Name> 8765` (hanya 127.0.0.1, `Content-Encoding: br`, `no-cache`).
+- Script Playwright di `Tools/E2E/` (jalankan lewat Playwright MCP `browser_run_code_unsafe` dengan `filename`; halaman default harus `about:blank` saat mengukur performa):
+  - `perf-load-fps.js`: 3 cold load, FPS diam/jalan, error.
+  - `perf-mobile-emulation.js`: **emulasi saja**, bukan data HP.
+  - `save-compat-1-capture.js` (build lama) lalu `save-compat-2-load.js` (build baru, origin sama): kompatibilitas save.
+  - `new-game-flow.js`: Menu → New Game → Delete & Restart → reload.
+- Semua E2E memakai browser Playwright sendiri pada origin uji atau URL preview; tidak pernah save pemain atau production.
 
 ## 12. Catatan untuk Claude (sesi berikutnya)
 
