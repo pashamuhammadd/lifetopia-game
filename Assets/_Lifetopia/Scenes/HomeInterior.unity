@@ -258,6 +258,7 @@ MonoBehaviour:
   edge: 14
   livingInsets: {x: 16, y: 118, z: 134, w: 92}
   decoratingInsets: {x: 16, y: 16, z: 372, w: 98}
+  titleBarHeight: 100
 --- !u!114 &1564449569
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -290,7 +291,7 @@ MonoBehaviour:
   m_UiScaleMode: 1
   m_ReferencePixelsPerUnit: 100
   m_ScaleFactor: 1
-  m_ReferenceResolution: {x: 1280, y: 720}
+  m_ReferenceResolution: {x: 1600, y: 900}
   m_ScreenMatchMode: 0
   m_MatchWidthOrHeight: 0.5
   m_PhysicalUnit: 3

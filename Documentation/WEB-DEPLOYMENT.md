@@ -279,6 +279,7 @@ Setelah rollback: `.\Tools\Verify-WebBuild.ps1 -Url https://play.lifetopiaworld.
 
 | Tanggal | Build | Deployment | Catatan |
 |---|---|---|---|
+| 2026-12-04 | `M3-8-A-20261204-1843` (Local, v0.3.8 M3.8-A, source `635899c` dirty) | Preview `7486510f-003e-44c9-a01e-a907d206db87` (https://7486510f.lifetopia-play.pages.dev, alias preview) | Build acceptance M3.8-A; disetujui founder. **Founder acceptance final 20/20 (05-12-2026)**. Production tetap `853aa120` |
 | 2026-12-04 | `M3-08-D-20261204-0912-v` (Local, v0.3.8, **source `abcf23b`, dirty false**) | Preview `97a21f7b-6eb2-4208-bb7b-b7ddde93d785` (https://97a21f7b.lifetopia-play.pages.dev, alias preview) | Build terverifikasi dari commit yang disetujui; kode identik dengan build acceptance. Production tetap `853aa120` |
 | 2026-12-04 | `M3-08-D-20261204-0122` (Local, v0.3.8, source `5c21887` dirty) | Preview `925d945c-bce5-4ade-b52e-e645f14ce0b3` (https://925d945c.lifetopia-play.pages.dev) | Disetujui founder; founder acceptance 16/16 (termasuk HP). Production tetap `853aa120` (M3.7) sampai seluruh M3.8 selesai |
 
@@ -291,6 +292,7 @@ Setelah rollback: `.\Tools\Verify-WebBuild.ps1 -Url https://play.lifetopiaworld.
   - `save-compat-1-capture.js` (build lama) lalu `save-compat-2-load.js` (build baru, origin sama): kompatibilitas save. Keduanya membersihkan HTTP cache Playwright dulu (IndexedDB tetap) dan mengabaikan 404 `/favicon.ico` dari halaman `version.json`.
   - `new-game-flow.js`: Menu → New Game → Delete & Restart → reload.
 - Semua E2E memakai browser Playwright sendiri pada origin uji atau URL preview; tidak pernah save pemain atau production.
+- Sejak M3.8-A semua teks memakai TextMeshPro dengan atlas SDF statis di `Resources/LifetopiaFonts`; build Release dengan managed stripping High sudah diverifikasi (teks, hotbar, menu, market tampil, 0 error). Bila teks hilang di build Web, cek dulu `TMP Settings.asset` dan atlas font sebelum menambah `link.xml`.
 - Tes Unity tanpa Editor (hemat RAM): `Unity.exe -batchmode -projectPath <repo> -runTests -testPlatform EditMode|PlayMode -testResults <xml> -logFile <log>` (Editor harus tertutup, satu proses Unity).
 
 ## 12. Catatan untuk Claude (sesi berikutnya)

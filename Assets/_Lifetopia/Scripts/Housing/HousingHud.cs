@@ -1,3 +1,4 @@
+using TMPro;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -9,8 +10,8 @@ using UnityEngine.UI;
 namespace Lifetopia.Housing
 {
     /// <summary>
-    /// Interior HUD on the interior scene's own Screen Space Overlay canvas (Canvas Scaler 1280x720,
-    /// match 0.5, like the village HUD). Built in code once (rounded placeholder panels, optional icons
+    /// Interior HUD on the interior scene's own Screen Space Overlay canvas (shared HUD Canvas Scaler,
+    /// <see cref="HudScale"/> 1600x900 since M3.8-A, match 0.5, like the village HUD). Built in code once (rounded placeholder panels, optional icons
     /// from the local <see cref="HousingVisualSet"/>), everything anchored inside a safe-area fitter so it
     /// adapts to resize and orientation without per-frame layout work.
     /// - Living Mode: Decorate and Exit buttons in the right column under the Bag button.
@@ -18,12 +19,12 @@ namespace Lifetopia.Housing
     ///   (scrolls), feedback and four large action buttons (Place/Move, Rotate, Store, Cancel).
     /// - Two invisible rects describe the free screen area per mode for the adaptive camera.
     /// The canvas sorts BELOW the village HUD so the bag/menus always cover it.
-    /// Touch targets are at least 80 reference px (about 46 CSS px on a 390 px high phone).
+    /// Buttons are 84 reference px (about 44 CSS px on a 390 px high phone); TouchHitAreas grows smaller ones.
     /// </summary>
     [RequireComponent(typeof(Canvas))]
     public sealed class HousingHud : MonoBehaviour
     {
-        [Header("Layout (reference pixels, 1280x720)")]
+        [Header("Layout (reference pixels, HudScale 1600x900)")]
         [SerializeField] private float buttonSize = 84f;
         [SerializeField] private float rightColumnTop = 214f;
         [SerializeField] private float panelWidth = 344f;
@@ -34,8 +35,6 @@ namespace Lifetopia.Housing
         [SerializeField] private Vector4 livingInsets = new Vector4(16f, 118f, 250f, 92f);   // left, bottom, right, top
         [SerializeField] private Vector4 decoratingInsets = new Vector4(16f, 16f, 372f, 120f);
         [Header("Small screens")]
-        [Tooltip("Minimum CSS px per reference px for this canvas (see CanvasMinScale).")]
-        [SerializeField, Range(0.3f, 1.5f)] private float minCssPerReferencePixel = 0.62f;
         [SerializeField] private float titleBarHeight = 100f;
 
         public event Action DecorateClicked, ExitClicked, DoneClicked, PrimaryClicked, RotateClicked, StoreClicked, CancelClicked;
@@ -45,10 +44,9 @@ namespace Lifetopia.Housing
         public RectTransform DecoratingUsable { get; private set; }
         public bool Built { get; private set; }
 
-        private Font _font;
         private RectTransform _safe;
         private GameObject _living, _decorating;
-        private Text _hint, _feedback, _primaryLabel, _emptyLabel;
+        private TMP_Text _hint, _feedback, _primaryLabel, _emptyLabel;
         private Button _primary, _rotate, _store, _cancel;
         private Image _primaryIcon;
         private RectTransform _listContent;
@@ -61,9 +59,9 @@ namespace Lifetopia.Housing
             public GameObject Root;
             public Button Button;
             public Image Icon;
-            public Text IconLabel;
-            public Text Name;
-            public Text Count;
+            public TMP_Text IconLabel;
+            public TMP_Text Name;
+            public TMP_Text Count;
             public Image Frame;
             public ItemDefinition Item;
         }
@@ -86,10 +84,10 @@ namespace Lifetopia.Housing
             if (Built) return;
             Built = true;
             _icons = icons;
-            _font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             var minScale = GetComponent<CanvasMinScale>();
             if (minScale == null) minScale = gameObject.AddComponent<CanvasMinScale>();
-            minScale.Configure(minCssPerReferencePixel);
+            minScale.Configure(HudScale.MinCssPerReferencePixel); // also applies the shared HUD reference resolution
+            if (GetComponent<TouchHitAreas>() == null) gameObject.AddComponent<TouchHitAreas>();
 
             _safe = NewRect("SafeArea", (RectTransform)transform);
             Stretch(_safe);
@@ -154,8 +152,8 @@ namespace Lifetopia.Housing
                 r.Icon.preserveAspect = icon != null;
                 r.IconLabel.text = icon != null ? "" : Short(item.DisplayName);
                 bool sel = item == highlighted;
-                r.Frame.color = sel ? UiPalette.Leaf : UiPalette.Sand;
-                r.Name.fontStyle = sel ? FontStyle.Bold : FontStyle.Normal;
+                if (!UiSkins.ApplyFrame(r.Frame, sel ? UiFrame.RowSelected : UiFrame.Row)) r.Frame.color = sel ? UiPalette.Leaf : UiPalette.Sand;
+                r.Name.fontStyle = sel ? FontStyles.Bold : FontStyles.Normal;
             }
             _emptyLabel.gameObject.SetActive(items.Count == 0);
         }
@@ -183,6 +181,7 @@ namespace Lifetopia.Housing
             DoneButton = IconButton(root, "DoneButton", HousingText.DoneButton, _icons != null ? _icons.iconPlace : null,
                 new Vector2(0f, 1f), new Vector2(edge, -edge), new Vector2(buttonSize + 40f, titleBarHeight), UiPalette.Leaf, () => DoneClicked?.Invoke(), true);
             RectTransform titleBox = Panel(root, "TitleBar", new Vector2(0f, 1f), new Vector2(edge + buttonSize + 52f, -edge), new Vector2(520f, titleBarHeight), UiPalette.Cream, 14);
+            UiSkins.ApplyFrame(titleBox.GetComponent<Image>(), UiFrame.PanelHud);
             Image gridIcon = null;
             if (_icons != null && _icons.iconGrid != null)
             {
@@ -191,7 +190,7 @@ namespace Lifetopia.Housing
                 gridIcon.preserveAspect = true;
             }
             float tx = gridIcon != null ? 70f : 16f;
-            Text title = NewText(titleBox, "Title", HousingText.Title, 28, FontStyle.Bold, TextAnchor.UpperLeft, UiPalette.Ink);
+            TMP_Text title = NewText(titleBox, "Title", HousingText.Title, 28, FontStyle.Bold, TextAnchor.UpperLeft, UiPalette.Ink, heading: true);
             Place(title.rectTransform, new Vector2(0f, 1f), new Vector2(tx, -6f), new Vector2(430f, 34f), new Vector2(0f, 1f));
             _hint = NewText(titleBox, "Hint", "", 21, FontStyle.Normal, TextAnchor.UpperLeft, UiPalette.Ink);
             Place(_hint.rectTransform, new Vector2(0f, 1f), new Vector2(tx, -40f), new Vector2(520f - tx - 12f, titleBarHeight - 46f), new Vector2(0f, 1f));
@@ -203,9 +202,10 @@ namespace Lifetopia.Housing
             panel.pivot = new Vector2(1f, 1f);
             panel.offsetMin = new Vector2(-edge - panelWidth, edge);
             panel.offsetMax = new Vector2(-edge, -panelTop);
+            UiSkins.ApplyFrame(panel.GetComponent<Image>(), UiFrame.PanelMain);
 
-            Text listTitle = NewText(panel, "ListTitle", HousingText.ListTitle, 22, FontStyle.Bold, TextAnchor.MiddleLeft, UiPalette.Ink);
-            Place(listTitle.rectTransform, new Vector2(0f, 1f), new Vector2(14f, -6f), new Vector2(panelWidth - 28f, 30f), new Vector2(0f, 1f));
+            TMP_Text listTitle = NewText(panel, "ListTitle", HousingText.ListTitle, 22, FontStyle.Bold, TextAnchor.MiddleLeft, UiPalette.Ink, heading: true);
+            Place(listTitle.rectTransform, new Vector2(0f, 1f), new Vector2(18f, -10f), new Vector2(panelWidth - 36f, 30f), new Vector2(0f, 1f));
 
             float actionsHeight = buttonSize * 2f + 10f;
             const float feedbackHeight = 46f;
@@ -251,7 +251,7 @@ namespace Lifetopia.Housing
             float bw = (panelWidth - 30f) * 0.5f;
             _primary = IconButton(panel, "PrimaryButton", HousingText.Place, _icons != null ? _icons.iconPlace : null,
                 new Vector2(0f, 0f), new Vector2(10f, 10f + buttonSize + 10f), new Vector2(bw, buttonSize), UiPalette.Leaf, () => PrimaryClicked?.Invoke(), true, new Vector2(0f, 0f));
-            _primaryLabel = _primary.transform.Find("Frame/Fill/Label").GetComponent<Text>();
+            _primaryLabel = _primary.transform.Find("Frame/Fill/Label").GetComponent<TMP_Text>();
             Transform pi = _primary.transform.Find("Frame/Fill/Icon");
             _primaryIcon = pi != null ? pi.GetComponent<Image>() : null;
             _rotate = IconButton(panel, "RotateButton", HousingText.Rotate, _icons != null ? _icons.iconRotate : null,
@@ -278,6 +278,7 @@ namespace Lifetopia.Housing
             row.Button.onClick.AddListener(() => { if (captured.Item != null) ItemClicked?.Invoke(captured.Item); });
 
             RectTransform iconBack = Panel(rt, "IconBack", new Vector2(0f, 0.5f), new Vector2(8f, 0f), new Vector2(rowHeight - 14f, rowHeight - 14f), UiPalette.Cream, 10, new Vector2(0f, 0.5f));
+            if (UiSkins.ApplyFrame(iconBack.GetComponent<Image>(), UiFrame.Slot)) iconBack.GetComponent<Image>().pixelsPerUnitMultiplier = 2f;
             row.Icon = NewImage(iconBack, "Icon", null);
             Stretch(row.Icon.rectTransform, 4f);
             row.IconLabel = NewText(iconBack, "IconLabel", "", 18, FontStyle.Bold, TextAnchor.MiddleCenter, Color.white);
@@ -315,9 +316,20 @@ namespace Lifetopia.Housing
             iconImg.enabled = hasIcon;
             float iconSize = Mathf.Min(size.y - 30f, 46f);
             Place(iconImg.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -4f), new Vector2(iconSize, iconSize), new Vector2(0.5f, 1f));
-            Text text = NewText(fillRt, "Label", label, primary ? 23 : 21, FontStyle.Bold, hasIcon ? TextAnchor.LowerCenter : TextAnchor.MiddleCenter,
-                primary ? Color.white : UiPalette.Ink);
+            // UI Asset Pack 02 (local skin): 9-slice button art with pressed/disabled states; same size and hit area.
+            UiFrame role = primary ? UiFrame.ButtonLeaf : UiFrame.ButtonCream;
+            bool skinned = UiSkins.ApplyFrame(shadowImg, role);
+            if (skinned)
+            {
+                shadowImg.color = Color.white; // the placeholder shadow is translucent; the button art is opaque
+                frame.GetComponent<Image>().enabled = false;
+                fillRt.GetComponent<Image>().enabled = false;
+                UiSkins.ApplyStates(button, shadowImg, role);
+            }
+            TMP_Text text = NewText(fillRt, "Label", label, primary ? 23 : 21, FontStyle.Bold, hasIcon ? TextAnchor.LowerCenter : TextAnchor.MiddleCenter,
+                primary && !skinned ? Color.white : UiPalette.Ink, heading: true);
             Stretch(text.rectTransform, 3f);
+            if (skinned) text.rectTransform.offsetMin = new Vector2(3f, 6f); // the art has a 6 px lip at the bottom
             return button;
         }
 
@@ -341,23 +353,11 @@ namespace Lifetopia.Housing
             return img;
         }
 
-        private Text NewText(Transform parent, string name, string value, int size, FontStyle style, TextAnchor align, Color color)
+        private TMP_Text NewText(Transform parent, string name, string value, int size, FontStyle style, TextAnchor align, Color color,
+            bool heading = false)
         {
-            RectTransform rt = NewRect(name, parent);
-            var t = rt.gameObject.AddComponent<Text>();
-            t.font = _font;
-            t.text = value;
-            t.fontSize = size;
-            t.fontStyle = style;
-            t.alignment = align;
-            t.color = color;
-            t.raycastTarget = false;
-            t.horizontalOverflow = HorizontalWrapMode.Wrap;
-            t.verticalOverflow = VerticalWrapMode.Truncate;
-            t.resizeTextForBestFit = true;
-            t.resizeTextMinSize = Mathf.Min(size, 16); // never shrink below ~10 CSS px even at the minimum canvas scale
-            t.resizeTextMaxSize = size;
-            return t;
+            // TextMeshPro (M3.8-A); auto-size never below ~8 CSS px even at the minimum canvas scale.
+            return UiText.Create(parent, name, value, size, UiText.Style(style), UiText.Align(align), color, heading);
         }
 
         private static RectTransform NewRect(string name, Transform parent)

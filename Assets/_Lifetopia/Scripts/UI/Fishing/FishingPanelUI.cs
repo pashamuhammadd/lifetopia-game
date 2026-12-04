@@ -1,3 +1,4 @@
+using TMPro;
 using Lifetopia.Fishing;
 using Lifetopia.Items;
 using UnityEngine;
@@ -14,15 +15,15 @@ namespace Lifetopia.UI
     public sealed class FishingPanelUI : MonoBehaviour
     {
         [SerializeField] private GameObject root;
-        [SerializeField] private Text statusLabel;
-        [SerializeField] private Text hintLabel;
+        [SerializeField] private TMP_Text statusLabel;
+        [SerializeField] private TMP_Text hintLabel;
         [SerializeField] private Image fishIcon;
         [SerializeField] private RectTransform bar;
         [SerializeField] private RectTransform zone;
         [SerializeField] private RectTransform marker;
         [SerializeField] private Button reelInButton;
         [SerializeField] private Button cancelButton;
-        [SerializeField] private Text cancelLabel;
+        [SerializeField] private TMP_Text cancelLabel;
         [SerializeField] private GameObject[] hideWhileOpen = new GameObject[0];
         [SerializeField] private TouchControlsVisibility touchVisibility;
 

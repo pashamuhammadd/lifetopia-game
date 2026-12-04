@@ -1,3 +1,4 @@
+using TMPro;
 using System;
 using System.Globalization;
 using Lifetopia.Items;
@@ -11,12 +12,12 @@ namespace Lifetopia.UI
     {
         [SerializeField] private Button button;
         [SerializeField] private ItemSlotView icon;
-        [SerializeField] private Text nameLabel;
-        [SerializeField] private Text ownedLabel;
-        [SerializeField] private Text priceLabel;
+        [SerializeField] private TMP_Text nameLabel;
+        [SerializeField] private TMP_Text ownedLabel;
+        [SerializeField] private TMP_Text priceLabel;
         [Tooltip("Frame shown on the selected row (plus a '>' marker, so selection is not colour-only).")]
         [SerializeField] private GameObject selection;
-        [SerializeField] private Text selectionMarker;
+        [SerializeField] private TMP_Text selectionMarker;
 
         public event Action<MarketItemRowView> Clicked;
 

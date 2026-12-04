@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
@@ -23,6 +24,9 @@ namespace Lifetopia.Controls
         private RectTransform _background;
         private int _pointerId = int.MinValue;
 
+        /// <summary>Raised when a finger starts or stops holding the stick (visual feedback only).</summary>
+        public event Action<bool> HeldChanged;
+
         public Vector2 Value { get; private set; }
         public bool IsHeld => _pointerId != int.MinValue;
 
@@ -37,6 +41,7 @@ namespace Lifetopia.Controls
             if (IsHeld) return; // ignore a second finger on the same stick
             _pointerId = eventData.pointerId;
             UpdateValue(eventData);
+            HeldChanged?.Invoke(true);
         }
 
         public void OnDrag(PointerEventData eventData)
@@ -51,9 +56,11 @@ namespace Lifetopia.Controls
 
         public void ResetInput()
         {
+            bool wasHeld = IsHeld;
             _pointerId = int.MinValue;
             Value = Vector2.zero;
             if (handle != null) handle.anchoredPosition = Vector2.zero;
+            if (wasHeld) HeldChanged?.Invoke(false);
         }
 
         private void UpdateValue(PointerEventData eventData)

@@ -52,6 +52,19 @@ M2 is closed as a **calibration milestone** with the exceptions below. The Art B
 | UI text | ASCII only in UI strings until a licensed font is bundled (built-in Web font lacks e.g. en dash) |
 | Web builds | Build once per milestone when features are stable; close the Unity Editor (or build in batchmode) on the 8 GB dev laptop |
 
+## M3.8-A visual & UI polish decisions — 4 December 2026 (founder approved; **accepted: calibration 15/15 on 2026-12-04, final 20/20 on 2026-12-05**, both founder-reported on Preview)
+| Topic | Working choice |
+| --- | --- |
+| Acceptance (founder-reported) | Calibration 15/15 (2026-12-04, builds `M3-8-A-20261204-1340`/`-1354`). Final 20/20 (2026-12-05, Preview `7486510f`, build `M3-8-A-20261204-1843`): HUD design, HUD size + camera distance, font readability, no clipped text/missing glyphs, hotbar + active slot, Backpack, Rio's Market + transactions, quest tracker, Game Menu, Resume/Controls, New Game confirmation, Fishing UI, Housing/Decorating UI, joystick on phone, no clipped buttons/panels on phone, local save after reload, no farming/fishing regression, no crash, Modern Tropical Cozy identity, founder satisfied |
+| **UI baseline (from M3.8-A)** | HUD desktop 0.8x; mobile minimum scale 0.52; outdoor camera orthographic size 6.05; canvas reference 1600x900 (match 0.5); approved touch hit areas (min 44 CSS px) and generated joystick/Interact; Modern Tropical Cozy UI; TextMeshPro with Fredoka SemiBold + Nunito Sans; UI Asset Pack 02 (local art, public procedural fallback). Changes to this baseline need founder approval |
+| Calibration (accepted 15/15, founder-reported, 2026-12-04) | Kept as baseline: HUD 0.8x via shared `HudScale` reference 1600x900 (match 0.5), mobile minimum 0.52 CSS px per reference px, outdoor camera orthographic size 6.05, `TouchHitAreas` (min 44 CSS px), generated joystick/interact skin (`TouchControlSprites`), interior adaptive camera unchanged. **Do not shrink the HUD again** |
+| Fonts | TextMeshPro (in com.unity.ugui 2.0, no new package). **Fredoka SemiBold** for headings and primary buttons, **Nunito Sans** Regular/Bold/Italic for body text. OFL 1.1, official sources, hashes in `Assets/_Lifetopia/Fonts/README.md`. Static SDF atlases 512x512 (105 glyphs, none missing), no fallback, no emoji/sprite asset, trimmed TMP Essentials. Minimum auto-size 16 reference px |
+| UI Asset Pack 02 | Imported locally only (`Assets/_Lifetopia/Art/UIPack02/`, 56 PNG, SHA-256 checked against the manifest, excluded from Git). 9-slice borders from the manifest, PPU 100, uncompressed, no mipmaps. World PPU unchanged |
+| Skin pattern | `UiSkin` ScriptableObject (local `Data/LocalArt/UiSkinPack02.asset`) registered by `LocalArtBindings`; tracked prefabs/scenes only name roles through `UiSkinPart`. Without a skin (public build) the existing procedural look stays. Buttons use Sprite Swap for pressed/disabled |
+| Joystick | Batch N (pack joystick/interact) compared with the approved generated skin: Batch N base is opaque and plain and hides the world, so **the approved generated skin is kept**. Batch N stays imported and can be enabled later (`UiSkin` touch sprites) |
+| Not added | No fake Settings/Audio controls (audio is M3.8-C). No new gameplay, economy, quest or save-schema change. Item icons, portraits and world art unchanged |
+| Game menu | Icon menu button; Resume / Controls / New Game stacked; read-only Controls view; New Game confirmation unchanged in behaviour |
+
 ## M3.8-D optimization & QA decisions — 4 December 2026 (founder approved; accepted 16/16)
 | Topic | Working choice |
 | --- | --- |

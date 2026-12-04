@@ -1,3 +1,4 @@
+using TMPro;
 using System;
 using Lifetopia.Controls;
 using Lifetopia.Core;
@@ -14,9 +15,9 @@ namespace Lifetopia.UI
     public sealed class DialogueUI : MonoBehaviour
     {
         [SerializeField] private GameObject panel;
-        [SerializeField] private Text speakerLabel;
-        [SerializeField] private Text bodyLabel;
-        [SerializeField] private Text continueHint;
+        [SerializeField] private TMP_Text speakerLabel;
+        [SerializeField] private TMP_Text bodyLabel;
+        [SerializeField] private TMP_Text continueHint;
         [SerializeField] private Button advanceButton;
 
         [SerializeField] private PlayerInputReader input;

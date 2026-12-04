@@ -13,6 +13,8 @@ namespace Lifetopia.UI
     /// - UI images: sets a sprite on each target Image, optionally showing/hiding objects
     ///   (e.g. show the backpack icon, hide the "Bag" text).
     /// - Time HUD: period icons (Morning, Daytime, Sunset, Night).
+    /// - UI skin (M3.8-A, UI Asset Pack 02): registered with <see cref="UiSkins"/> so tracked views use its
+    ///   9-slice frames and icons by role.
     /// Runs early so slots draw with the final icons on their first update.
     /// </summary>
     [DefaultExecutionOrder(-200)]
@@ -32,6 +34,7 @@ namespace Lifetopia.UI
         }
 
         [SerializeField] private ItemIconOverrides itemIcons;
+        [SerializeField] private UiSkin uiSkin;
         [SerializeField] private ImageBinding[] images = Array.Empty<ImageBinding>();
         [SerializeField] private TimeHudUI timeHud;
         [Tooltip("Order: Morning, Daytime, Sunset, Night.")]
@@ -39,6 +42,7 @@ namespace Lifetopia.UI
 
         private void Awake()
         {
+            if (uiSkin != null) UiSkins.Register(uiSkin);
             if (itemIcons != null) ItemIcons.Register(itemIcons);
             foreach (ImageBinding b in images)
             {
@@ -63,6 +67,7 @@ namespace Lifetopia.UI
         private void OnDestroy()
         {
             if (itemIcons != null) ItemIcons.Unregister(itemIcons);
+            if (uiSkin != null) UiSkins.Unregister(uiSkin);
         }
     }
 }

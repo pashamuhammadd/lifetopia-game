@@ -1,3 +1,4 @@
+using TMPro;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -35,9 +36,9 @@ namespace Lifetopia.UI
 
         [Header("Window")]
         [SerializeField] private GameObject window;
-        [SerializeField] private Text titleLabel;
-        [SerializeField] private Text greetingLabel;
-        [SerializeField] private Text balanceLabel;
+        [SerializeField] private TMP_Text titleLabel;
+        [SerializeField] private TMP_Text greetingLabel;
+        [SerializeField] private TMP_Text balanceLabel;
         [SerializeField] private Button closeButton;
         [SerializeField] private GameObject[] hideWhileOpen = Array.Empty<GameObject>();
 
@@ -46,34 +47,34 @@ namespace Lifetopia.UI
         [SerializeField] private Button sellTab;
         [SerializeField] private Image buyTabFill;
         [SerializeField] private Image sellTabFill;
-        [SerializeField] private Text buyTabLabel;
-        [SerializeField] private Text sellTabLabel;
+        [SerializeField] private TMP_Text buyTabLabel;
+        [SerializeField] private TMP_Text sellTabLabel;
         [Tooltip("Bar shown under the active tab, so the active tab is not marked by colour alone.")]
         [SerializeField] private GameObject buyTabIndicator;
         [SerializeField] private GameObject sellTabIndicator;
 
         [Header("List")]
         [SerializeField] private MarketItemRowView rowTemplate;
-        [SerializeField] private Text emptyLabel;
+        [SerializeField] private TMP_Text emptyLabel;
         [Tooltip("Optional: scrolls the list when it is longer than the panel (kept in view on keyboard selection).")]
         [SerializeField] private ScrollRect listScroll;
         [Tooltip("Optional: header cloned above each item category in the Buy tab (e.g. Farming, Furniture).")]
-        [SerializeField] private Text sectionTemplate;
+        [SerializeField] private TMP_Text sectionTemplate;
 
         [Header("Details")]
-        [SerializeField] private Text itemNameLabel;
-        [SerializeField] private Text unitPriceLabel;
-        [SerializeField] private Text quantityLabel;
+        [SerializeField] private TMP_Text itemNameLabel;
+        [SerializeField] private TMP_Text unitPriceLabel;
+        [SerializeField] private TMP_Text quantityLabel;
         [SerializeField] private Button minusButton;
         [SerializeField] private Button plusButton;
         [SerializeField] private Button maxButton;
-        [SerializeField] private Text totalCaption;
-        [SerializeField] private Text totalLabel;
-        [SerializeField] private Text balanceAfterLabel;
+        [SerializeField] private TMP_Text totalCaption;
+        [SerializeField] private TMP_Text totalLabel;
+        [SerializeField] private TMP_Text balanceAfterLabel;
         [SerializeField] private Button actionButton;
         [SerializeField] private Image actionFill;
-        [SerializeField] private Text actionLabel;
-        [SerializeField] private Text feedbackLabel;
+        [SerializeField] private TMP_Text actionLabel;
+        [SerializeField] private TMP_Text feedbackLabel;
 
         [Tooltip("Minimum real seconds between two confirmed trades (prevents accidental double taps).")]
         [SerializeField, Range(0f, 1f)] private float submitCooldown = 0.25f;
@@ -84,7 +85,7 @@ namespace Lifetopia.UI
         private MarketService _service;
         private PlayerProfile _profile;
         private readonly List<MarketItemRowView> _rows = new List<MarketItemRowView>(8);
-        private readonly List<Text> _sections = new List<Text>(2);
+        private readonly List<TMP_Text> _sections = new List<TMP_Text>(2);
         private TradeMode _mode = TradeMode.Buy;
         private int _selected;
         private int _quantity = 1;
@@ -347,10 +348,11 @@ namespace Lifetopia.UI
             if (maxButton != null) maxButton.interactable = max > 1 && _quantity < max;
             if (actionButton != null) actionButton.interactable = q.Ok;
             if (actionFill != null) actionFill.color = q.Ok ? UiPalette.Leaf : UiPalette.Sand;
+            SetSkinState(actionFill, UiFrame.ButtonLeaf, q.Ok ? 0 : 2);
             if (actionLabel != null)
             {
                 actionLabel.text = MarketText.ActionLabel(_mode, _quantity);
-                actionLabel.color = q.Ok ? Color.white : UiPalette.Wood;
+                actionLabel.color = q.Ok ? (SkinTarget(actionFill) != null ? UiPalette.Ink : Color.white) : UiPalette.Wood;
             }
             if (feedbackLabel != null)
             {
@@ -379,11 +381,11 @@ namespace Lifetopia.UI
                 {
                     while (_sections.Count <= used)
                     {
-                        Text t = Instantiate(sectionTemplate, sectionTemplate.transform.parent);
+                        TMP_Text t = Instantiate(sectionTemplate, sectionTemplate.transform.parent);
                         t.name = "Section" + _sections.Count;
                         _sections.Add(t);
                     }
-                    Text h = _sections[used++];
+                    TMP_Text h = _sections[used++];
                     h.text = section;
                     h.gameObject.SetActive(true);
                     h.transform.SetSiblingIndex(sibling++);
@@ -436,15 +438,36 @@ namespace Lifetopia.UI
             content.anchoredPosition = new Vector2(content.anchoredPosition.x, y);
         }
 
-        private static void StyleTab(Image fill, Text label, GameObject indicator, bool active, string text)
+        /// <summary>The skinned "Frame" next to a placeholder fill (UI Asset Pack 02), or null without a skin.</summary>
+        private static Image SkinTarget(Image fill)
+        {
+            if (fill == null || fill.transform.parent == null) return null;
+            Transform f = fill.transform.parent.Find("Frame");
+            var part = f != null ? f.GetComponent<UiSkinPart>() : null;
+            return part != null && part.Applied ? f.GetComponent<Image>() : null;
+        }
+
+        /// <summary>Shows the normal (0), pressed (1) or disabled (2) sprite of <paramref name="role"/> on the skinned frame.</summary>
+        private static void SetSkinState(Image fill, UiFrame role, int state)
+        {
+            Image target = SkinTarget(fill);
+            if (target == null || !UiSkins.TryGetFrame(role, out UiSkin.Frame f)) return;
+            Sprite s = state == 2 && f.disabled != null ? f.disabled : state == 1 && f.pressed != null ? f.pressed : f.normal;
+            UiSkins.ApplyFrame(target, role);
+            target.sprite = s;
+        }
+
+        private static void StyleTab(Image fill, TMP_Text label, GameObject indicator, bool active, string text)
         {
             if (fill != null) fill.color = active ? UiPalette.Leaf : UiPalette.Sand;
-            if (indicator != null) indicator.SetActive(active);
+            Image skinned = SkinTarget(fill);
+            if (skinned != null) UiSkins.ApplyFrame(skinned, active ? UiFrame.TabActive : UiFrame.TabInactive);
+            if (indicator != null) indicator.SetActive(active && skinned == null);
             if (label != null)
             {
                 label.text = text;
-                label.color = active ? Color.white : UiPalette.Ink;
-                label.fontStyle = active ? FontStyle.Bold : FontStyle.Normal;
+                label.color = active && skinned == null ? Color.white : UiPalette.Ink;
+                label.fontStyle = active ? FontStyles.Bold : FontStyles.Normal;
             }
         }
 

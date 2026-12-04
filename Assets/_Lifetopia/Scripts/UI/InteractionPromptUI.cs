@@ -1,3 +1,4 @@
+using TMPro;
 using Lifetopia.Core;
 using Lifetopia.Interaction;
 using UnityEngine;
@@ -14,7 +15,7 @@ namespace Lifetopia.UI
         [SerializeField] private InteractionDetector detector;
         [SerializeField] private GameplayInputGate gate;
         [SerializeField] private GameObject promptRoot;
-        [SerializeField] private Text promptLabel;
+        [SerializeField] private TMP_Text promptLabel;
 
         [Tooltip("Optional: the touch Interact button's CanvasGroup, dimmed when nothing is in range.")]
         [SerializeField] private CanvasGroup touchInteractButton;

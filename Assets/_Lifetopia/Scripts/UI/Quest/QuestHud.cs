@@ -1,3 +1,4 @@
+using TMPro;
 using Lifetopia.Core;
 using Lifetopia.Quests;
 using UnityEngine;
@@ -18,18 +19,19 @@ namespace Lifetopia.UI
         [SerializeField] private QuestHost quests;
         [SerializeField] private GameplayInputGate gate;
 
-        [Header("Layout (reference pixels, 1280x720)")]
+        [Header("Layout (reference pixels, HudScale 1600x900)")]
         [SerializeField] private Vector2 position = new Vector2(14f, -86f);
         [SerializeField] private float width = 420f;
         [SerializeField] private float expandedHeight = 100f;
         [SerializeField] private float compactHeight = 52f;
-        [SerializeField, Range(0.3f, 1.5f)] private float minCssPerReferencePixel = 0.62f;
         [SerializeField] private int sortingOrder = 4;
         [Tooltip("Real seconds the completion message stays visible.")]
         [SerializeField, Range(1f, 20f)] private float completeMessageSeconds = 6f;
 
         private RectTransform _panel;
-        private Text _title, _counter, _step;
+        private TMP_Text _title, _counter, _step;
+        private Image _marker, _chevron;
+        private RectTransform _progressTrack, _progressFill;
         private bool _compact;
         private bool _subscribed;
         private float _hideAt = -1f;
@@ -113,11 +115,19 @@ namespace Lifetopia.UI
             }
             _step.gameObject.SetActive(!_compact);
             _panel.sizeDelta = new Vector2(width, _compact ? compactHeight : expandedHeight);
+
+            // Visual only: share of finished steps (the quest logic and reward are unchanged).
+            int count = Mathf.Max(1, p.Definition.StepCount);
+            float done = p.HasActiveStep ? p.StepIndex / (float)count : 1f;
+            _progressFill.anchorMax = new Vector2(Mathf.Clamp01(done), 1f);
+            _progressTrack.gameObject.SetActive(!_compact);
+            if (_marker != null) UiSkins.ApplyIcon(_marker, p.HasActiveStep ? UiIcon.QuestBullet : UiIcon.QuestComplete);
+            if (_chevron != null) UiSkins.ApplyIcon(_chevron, _compact ? UiIcon.ChevronDown : UiIcon.ChevronUp);
         }
 
         private void Build()
         {
-            RectTransform safe = UiBuild.SetupOverlayCanvas(gameObject, sortingOrder, minCssPerReferencePixel);
+            RectTransform safe = UiBuild.SetupOverlayCanvas(gameObject, sortingOrder, HudScale.MinCssPerReferencePixel);
             Image border = UiBuild.Panel(safe, "QuestPanel", UiPalette.Wood, 16);
             border.raycastTarget = true;
             _panel = border.rectTransform;
@@ -128,15 +138,45 @@ namespace Lifetopia.UI
 
             Image fill = UiBuild.Panel(_panel, "Fill", UiPalette.Cream, 14);
             UiBuild.Stretch(fill.rectTransform, 4f);
-            Image accent = UiBuild.Panel(fill.transform, "Accent", UiPalette.Leaf, 6);
-            UiBuild.Place(accent.rectTransform, new Vector2(0f, 1f), new Vector2(10f, -12f), new Vector2(8f, 24f), new Vector2(0f, 1f));
+            bool skinned = UiSkins.ApplyFrame(border, UiFrame.QuestPanel);
+            if (skinned) fill.enabled = false;
+            if (skinned && UiSkins.Icon(UiIcon.QuestBullet) != null)
+            {
+                _marker = UiBuild.NewRect("Marker", fill.transform).gameObject.AddComponent<Image>();
+                _marker.raycastTarget = false;
+                UiBuild.Place(_marker.rectTransform, new Vector2(0f, 1f), new Vector2(4f, -8f), new Vector2(26f, 26f), new Vector2(0f, 1f));
+            }
+            else
+            {
+                Image accent = UiBuild.Panel(fill.transform, "Accent", UiPalette.Leaf, 6);
+                UiBuild.Place(accent.rectTransform, new Vector2(0f, 1f), new Vector2(10f, -12f), new Vector2(8f, 24f), new Vector2(0f, 1f));
+            }
+            if (skinned && UiSkins.Icon(UiIcon.ChevronUp) != null)
+            {
+                _chevron = UiBuild.NewRect("Chevron", fill.transform).gameObject.AddComponent<Image>();
+                _chevron.raycastTarget = false;
+                _chevron.color = new Color(1f, 1f, 1f, 0.7f);
+                UiBuild.Place(_chevron.rectTransform, new Vector2(1f, 1f), new Vector2(-10f, -12f), new Vector2(20f, 20f), new Vector2(1f, 1f));
+            }
+            float counterRight = _chevron != null ? -34f : -12f;
 
-            _title = UiBuild.Label(fill.transform, "Title", "", 22, FontStyle.Bold, TextAnchor.MiddleLeft, UiPalette.DeepLeaf);
-            UiBuild.Place(_title.rectTransform, new Vector2(0f, 1f), new Vector2(26f, -6f), new Vector2(width - 120f, 36f), new Vector2(0f, 1f));
+            _title = UiBuild.Label(fill.transform, "Title", "", 22, FontStyle.Bold, TextAnchor.MiddleLeft, UiPalette.DeepLeaf, heading: true);
+            UiBuild.Place(_title.rectTransform, new Vector2(0f, 1f), new Vector2(34f, -6f), new Vector2(width - 140f, 36f), new Vector2(0f, 1f));
             _counter = UiBuild.Label(fill.transform, "Counter", "", 20, FontStyle.Bold, TextAnchor.MiddleRight, UiPalette.Ink);
-            UiBuild.Place(_counter.rectTransform, new Vector2(1f, 1f), new Vector2(-12f, -6f), new Vector2(84f, 36f), new Vector2(1f, 1f));
+            UiBuild.Place(_counter.rectTransform, new Vector2(1f, 1f), new Vector2(counterRight, -6f), new Vector2(84f, 36f), new Vector2(1f, 1f));
             _step = UiBuild.Label(fill.transform, "Step", "", 21, FontStyle.Normal, TextAnchor.UpperLeft, UiPalette.Ink);
-            UiBuild.Place(_step.rectTransform, new Vector2(0f, 1f), new Vector2(26f, -44f), new Vector2(width - 46f, expandedHeight - 54f), new Vector2(0f, 1f));
+            UiBuild.Place(_step.rectTransform, new Vector2(0f, 1f), new Vector2(34f, -42f), new Vector2(width - 54f, expandedHeight - 64f), new Vector2(0f, 1f));
+
+            Image track = UiBuild.SkinnedPanel(fill.transform, "Progress", UiFrame.ProgressTrack, new Color(UiPalette.Sand.r, UiPalette.Sand.g, UiPalette.Sand.b, 0.9f), 4);
+            if (UiSkins.Current != null) track.pixelsPerUnitMultiplier = 6f; // thin bar: small slice borders
+            _progressTrack = track.rectTransform;
+            UiBuild.Place(_progressTrack, new Vector2(0f, 0f), new Vector2(34f, 10f), new Vector2(width - 54f, 9f), new Vector2(0f, 0f));
+            Image bar = UiBuild.SkinnedPanel(_progressTrack, "Fill", UiFrame.ProgressFill, UiPalette.Leaf, 4);
+            if (UiSkins.Current != null) bar.pixelsPerUnitMultiplier = 6f;
+            _progressFill = bar.rectTransform;
+            _progressFill.anchorMin = Vector2.zero;
+            _progressFill.anchorMax = new Vector2(0f, 1f);
+            _progressFill.offsetMin = _progressFill.offsetMax = Vector2.zero;
         }
     }
 }

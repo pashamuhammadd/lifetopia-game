@@ -1,3 +1,4 @@
+using TMPro;
 using System;
 using Lifetopia.Items;
 using UnityEngine;
@@ -16,8 +17,8 @@ namespace Lifetopia.UI
         IPointerClickHandler, IBeginDragHandler, IDragHandler, IEndDragHandler, IDropHandler
     {
         [SerializeField] private Image icon;
-        [SerializeField] private Text iconLabel;
-        [SerializeField] private Text countLabel;
+        [SerializeField] private TMP_Text iconLabel;
+        [SerializeField] private TMP_Text countLabel;
         [SerializeField] private GameObject selection;
         [SerializeField] private bool draggable;
 

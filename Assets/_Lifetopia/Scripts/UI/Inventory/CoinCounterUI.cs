@@ -1,3 +1,4 @@
+using TMPro;
 using System.Globalization;
 using Lifetopia.InventorySystem;
 using UnityEngine;
@@ -9,7 +10,7 @@ namespace Lifetopia.UI
     public sealed class CoinCounterUI : MonoBehaviour
     {
         [SerializeField] private PlayerProfileHost host;
-        [SerializeField] private Text amountLabel;
+        [SerializeField] private TMP_Text amountLabel;
 
         private Wallet _wallet;
 

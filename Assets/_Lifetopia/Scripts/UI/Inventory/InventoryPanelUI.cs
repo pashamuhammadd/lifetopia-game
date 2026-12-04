@@ -1,3 +1,4 @@
+using TMPro;
 using System;
 using Lifetopia.Controls;
 using Lifetopia.Core;
@@ -34,12 +35,12 @@ namespace Lifetopia.UI
 
         [Header("Details")]
         [SerializeField] private ItemSlotView detailIcon;
-        [SerializeField] private Text detailName;
-        [SerializeField] private Text detailCategory;
-        [SerializeField] private Text detailQuantity;
-        [SerializeField] private Text detailPrice;
-        [SerializeField] private Text detailDescription;
-        [SerializeField] private Text detailHint;
+        [SerializeField] private TMP_Text detailName;
+        [SerializeField] private TMP_Text detailCategory;
+        [SerializeField] private TMP_Text detailQuantity;
+        [SerializeField] private TMP_Text detailPrice;
+        [SerializeField] private TMP_Text detailDescription;
+        [SerializeField] private TMP_Text detailHint;
 
         [Header("Drag and drop")]
         [SerializeField] private RectTransform dragLayer;
@@ -253,7 +254,7 @@ namespace Lifetopia.UI
                 : "Tap a hotbar slot or press 1-5 to place it there."); // ASCII only: the built-in Web font has no en dash
         }
 
-        private static void SetText(Text label, string value)
+        private static void SetText(TMP_Text label, string value)
         {
             if (label != null) label.text = value;
         }

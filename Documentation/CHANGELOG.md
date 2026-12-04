@@ -2,6 +2,20 @@
 
 Newest first. Versions follow `Tools/WebDeploy.config.psd1` (`GameVersion`). Details per milestone in `Progress/`.
 
+## 0.3.8 — M3.8-A Visual & UI Polish (closed 2026-12-05; accepted by founder 20/20 on Preview `7486510f`, calibration 15/15; Preview only, production stays M3.7 until all of M3.8 is done)
+### Calibration (accepted by founder 15/15, founder-reported)
+- HUD 20 % smaller on desktop via one shared reference resolution 1600x900 (`HudScale`); phones keep a readable minimum (0.52 CSS px per reference px).
+- Outdoor camera shows 10 % more world (orthographic size 6.05); interior adaptive camera unchanged.
+- Touch hit areas at least 44 CSS px (`TouchHitAreas`); new generated joystick and Interact button art.
+### Changed
+- All game UI text uses TextMeshPro: Fredoka SemiBold for headings and primary buttons, Nunito Sans for body text (OFL 1.1, static SDF atlases, no missing glyphs).
+- Local build: UI Asset Pack 02 frames (9-slice panels, buttons with pressed/disabled states, slots, rows, tabs, toast, dialogue panel and nameplate, quest panel, progress bars) and icons (menu, save status, help, keyboard, chevrons, plus/minus, play, restart, sunrise/sunset, dialogue next, quest bullet/complete). Public build keeps its code-drawn placeholder look.
+- Game menu: icon menu button, stacked Resume / Controls / New Game, a read-only Controls view, save status icon.
+- Quest tracker: panel art, step marker, collapse chevron, visual step progress bar.
+- Keyboard hint: keyboard icon, tap/click to collapse.
+### Not changed
+- Gameplay, economy, quest rules, save format, item icons, portraits and world art. M3.8-D build settings kept.
+
 ## 0.3.8 — M3.8-D Optimization & QA Foundation (closed 2026-12-04; accepted by founder 16/16; verified build `M3-08-D-20261204-0912-v` from `abcf23b` on Preview `97a21f7b`; not on production until all of M3.8 is done)
 ### Changed
 - Web build is smaller: Local build `Build/` 10.49 → 8.12 MiB (−22.5 %), Public 6.47 MiB. IL2CPP Optimize Size, managed stripping High, code optimization Disk Size, unused Unity splash logo texture removed.

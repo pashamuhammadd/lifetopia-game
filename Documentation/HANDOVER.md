@@ -1,6 +1,6 @@
 # Lifetopia World — Development Handover
 
-Terakhir diperbarui: **4 Desember 2026** (penutupan M3.8-D). Berikutnya M3.8-A, menunggu desain visual dan UI Asset Pack 02 dari founder. Penjelasan untuk founder dalam bahasa Indonesia; UI game bahasa Inggris.
+Terakhir diperbarui: **5 Desember 2026** (penutupan M3.8-A Visual & UI Polish). Berikutnya M3.8-B, menunggu instruksi founder dan Animation Asset Pack. Penjelasan untuk founder dalam bahasa Indonesia; UI game bahasa Inggris.
 
 ---
 
@@ -9,12 +9,13 @@ Terakhir diperbarui: **4 Desember 2026** (penutupan M3.8-D). Berikutnya M3.8-A, 
 |---|---|
 | Milestone terakhir | **M3.7 Quest & Local Save — DITUTUP 03-12-2026** (founder acceptance 20/20 di production, termasuk HP nyata) |
 | Milestone terakhir (update) | **M3.8-D Optimization & QA Foundation — DITUTUP 04-12-2026** (founder acceptance 16/16 di Preview termasuk HP). Kode `4a61d53`, docs `abcf23b`, build terverifikasi `M3-08-D-20261204-0912-v` (`dirty:false`) |
-| Sedang berjalan | Tidak ada. Berikutnya **M3.8-A Visual & UI Polish** (TextMeshPro), menunggu founder menyiapkan desain visual + UI Asset Pack 02. Laporan: `Progress/M3-08-D-optimization.md`. M3.8 resmi: D → A (Visual & UI, TextMeshPro) → B (Animasi, Maya & Kai) → C (Audio) → Final QA & Release |
+| Milestone terakhir (update) | **M3.8-A Visual & UI Polish — DITERIMA founder 05-12-2026** (kalibrasi 15/15 pada 04-12-2026, final 20/20 pada 05-12-2026 di Preview `7486510f`, termasuk HP). Commit, build terverifikasi dan preview penutup: lihat baris "Preview terakhir" dan laporan `Progress/M3-08-A-visual-ui-polish.md` |
+| Sedang berjalan | Tidak ada. Berikutnya **M3.8-B Character & Gameplay Animation** (termasuk Maya dan Kai), hanya atas instruksi founder setelah Animation Asset Pack siap. Laporan kesiapan: `Progress/M3-08-B-readiness.md`. Urutan M3.8: D (selesai) → A (selesai) → B → C → Final QA |
 | Production | **Tetap M3.7 sampai seluruh M3.8 selesai (keputusan founder 04-12-2026).** https://play.lifetopiaworld.io = deployment **`853aa120`**, build **`M3-07-20261203-2232`** (v0.3.7 M3.7, art asli, 10,63 MiB) — 03-12-2026 atas instruksi founder, tanpa preview |
 | Rollback target | **`a063dbd4`** (M3.6 + favicon, build `M3-06-20261202-1332`); sebelumnya `8c7e39de` (M3.6 asli) |
 | Preview terakhir | **`97a21f7b-6eb2-4208-bb7b-b7ddde93d785`** (04-12-2026) build terverifikasi `M3-08-D-20261204-0912-v` (v0.3.8, art asli, `Build/` 8,12 MiB, source `abcf23b`, dirty false) — https://97a21f7b.lifetopia-play.pages.dev. Sebelumnya `925d945c` (build acceptance, source `5c21887` dirty) |
 | Kode | `main` di GitHub; commit fitur M3.7 `e1ef1e1` + commit dokumentasi penutupan sesudahnya (lihat `git log`) |
-| Automated tests | **EditMode 246/246** + **PlayMode 12/12** (`Lifetopia.Tests.PlayMode`; keduanya diulang 04-12-2026 di Unity batchmode dari `abcf23b`) + E2E browser `Tools/E2E/` (kompatibilitas save M3.7, New Game, performa) |
+| Automated tests | M3.8-A (04-12-2026, Editor): **EditMode 263/263**, **PlayMode 12/12**, E2E New Game + save M3.7/M3.8-D → M3.8-A PASS. Sebelumnya: **EditMode 246/246** + **PlayMode 12/12** (`Lifetopia.Tests.PlayMode`; keduanya diulang 04-12-2026 di Unity batchmode dari `abcf23b`) + E2E browser `Tools/E2E/` (kompatibilitas save M3.7, New Game, performa) |
 | Public Web Build | `M3-08-D-public-20261204-0916-v` (placeholder, dari `abcf23b`, dirty false): sukses, `Build/` 6,47 MiB, verifikasi + smoke test, 0 error, tanpa art lokal |
 | Unity | 6000.3.29f1, 2D Built-In, Web build profile; Unity Pipeline 1.0.1. Unity CLI **1.3.0** (ter-update otomatis oleh Windows 03-12-2026; founder memutuskan dipertahankan 04-12-2026) |
 
@@ -32,6 +33,8 @@ Terakhir diperbarui: **4 Desember 2026** (penutupan M3.8-D). Berikutnya M3.8-A, 
 | M3.5 | Rio + Rio's Market, ekonomi atomik | `Progress/M3-05-market.md` |
 | M3.6 | Housing: interior, Decorating, furnitur di market, responsive housing | `Progress/M3-06-housing.md` |
 | M3.7 | Local save di browser (main + backup, validasi, auto-save, New Game), quest tutorial Island Starter (8 langkah, 50 coin sekali), quest tracker + Menu | `Progress/M3-07-quest-save.md` |
+| M3.8-D | Optimasi build Web, version.json schema 2, PlayMode + E2E browser | `Progress/M3-08-D-optimization.md` |
+| M3.8-A | TextMeshPro (Fredoka/Nunito Sans), UI Asset Pack 02 (lokal) + fallback publik, HUD 0,8x, kamera 6,05, Game Menu + Controls | `Progress/M3-08-A-visual-ui-polish.md` |
 
 ## 3. Arsitektur & sistem gameplay
 - **Scene:** `GameplayPrototype` (lokal, art asli, scene utama build Local) dan `FirstPlayable` (publik, greybox). `HomeInterior` (tracked, tanpa art) dimuat **additive** di offset (200, 0) saat masuk rumah. Scene desa tetap hidup, jadi hanya ada satu instance tiap service.
@@ -77,7 +80,8 @@ Semua dari root repo, Windows PowerShell. Detail: `WEB-DEPLOYMENT.md`.
 
 ## 7. Kendala & backlog (lengkap: `BACKLOG.md`)
 - **G-1:** HP nyata sudah dicoba founder per milestone (M3.7: 20/20), tapi model/browser/FPS/memori/load time belum diukur; Safari iOS belum.
-- **UI placeholder:** quest tracker dan Menu M3.7 masih panel kode (font legacy) sampai ada art UI final.
+- **Baseline UI (M3.8-A, jangan diubah tanpa founder):** HUD desktop 0,8x, minimum mobile 0,52, kamera outdoor 6,05, reference 1600x900, touch hit area + joystick yang disetujui, TextMeshPro Fredoka SemiBold + Nunito Sans, UI Asset Pack 02 (lokal; build publik = fallback prosedural). **Jangan memperkecil HUD lagi.**
+- **T-73 / T-74 / T-75 / T-76:** bagian Pack 02 yang belum dipakai, label kode masih Truncate, focus ring, glyph hanya ASCII.
 - **V-3 / T-47 / T-55 / T-64:** gamepad belum diuji.
 - **T-58 / T-59 / T-60:** `table_west` terlalu kecil; varian west lain dan dekor cadangan belum aktif/berharga.
 - **T-62:** bed dekoratif (belum ada tidur/skip hari).
@@ -87,7 +91,7 @@ Semua dari root repo, Windows PowerShell. Detail: `WEB-DEPLOYMENT.md`.
 - **T-45 / T-54 / T-63:** SFX; **T-42 / T-46 / T-53:** animasi aksi/NPC.
 
 ## 8. Rekomendasi milestone berikutnya (usulan, menunggu founder)
-**Update 04-12-2026:** founder menetapkan M3.8 (D → A → B → C → Final QA) sebelum M4. M3.8-D sudah ditutup (commit, push, build terverifikasi, preview). Berikutnya **M3.8-A Visual & UI Polish** (TextMeshPro), hanya atas instruksi founder setelah desain visual + UI Asset Pack 02 siap. Production tetap M3.7 sampai seluruh M3.8 selesai.
+**Update 05-12-2026:** founder menetapkan M3.8 (D → A → B → C → Final QA) sebelum M4. M3.8-D dan M3.8-A sudah ditutup (commit, push, build terverifikasi, preview). Berikutnya **M3.8-B Character & Gameplay Animation** (aksi mencangkul/menyiram/memanen/casting/reeling, idle NPC, Maya dan Kai), hanya atas instruksi founder setelah Animation Asset Pack siap; kebutuhan aset di `Progress/M3-08-B-readiness.md`. Production tetap M3.7 sampai seluruh M3.8 selesai.
 
 Semua butir gameplay M3 di roadmap (farming, fishing, inventory, market, quest tutorial, local save) sudah selesai. Gate berikutnya di `DEVELOPMENT-ROADMAP.md` adalah **M4 Vertical slice**: loop 5–8 menit di desa tropis, dengan bukti berupa tes browser end-to-end, target 5 playtester independen, dan log defect serta data perangkat nyata.
 Usulan urutan (founder yang memutuskan):
@@ -98,7 +102,7 @@ Usulan urutan (founder yang memutuskan):
 5. Tetap di luar scope: cloud save/akun (M5), multiplayer (M6), Web3 (M7), dan ekonomi baru tanpa persetujuan.
 
 ## 9. Cara melanjutkan (sesi Claude Code baru)
-1. Baca `CLAUDE.md`, **file ini**, lalu `DECISIONS.md`, `DEVELOPMENT-ROADMAP.md`, `BACKLOG.md`, laporan milestone terakhir (`Progress/M3-07-quest-save.md`), `WEB-DEPLOYMENT.md`.
+1. Baca `CLAUDE.md`, **file ini**, lalu `DECISIONS.md`, `DEVELOPMENT-ROADMAP.md`, `BACKLOG.md`, laporan milestone terakhir (`Progress/M3-08-A-visual-ui-polish.md`, lalu `Progress/M3-08-B-readiness.md`), `WEB-DEPLOYMENT.md`.
 2. Jalankan `git status`, `git log --oneline -5`; bila ada perubahan, hanya `Web.asset` lokal yang boleh berubah (memang lokal).
 3. Cek Unity (Editor tertutup bila tidak dipakai) dan RAM.
 4. Konfirmasi production masih `M3-07-20261203-2232` (`https://play.lifetopiaworld.io/version.json`) sampai founder menyetujui pengganti.

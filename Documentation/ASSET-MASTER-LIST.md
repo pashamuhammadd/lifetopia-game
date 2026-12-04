@@ -14,7 +14,7 @@ All runtime entries below are pending unless separately verified and accepted. C
 | A2 | Characters | male/female base 4 directions; idle 4x4, walk 8x4 per avatar; 3 NPC later | direction D/L/R/U rows, matched canvas & anchor; baked first, modular after proof |
 | A3 | Environment | market, house, palm, fruit trees, shrubs, flowers, rocks, fence, signs, dock | scale, shadows, sorting, collision, no horizon |
 | A4 | Gameplay | seed, crop 4 states, fish, tools, coin, inventory icons, action animations | 128px item canvas, clear silhouettes; no fake sprite animation |
-| A5 | Polish | home interior, furniture, UI panels, quest icons, VFX, SFX | rights, contrast, optimization, approved gameplay |
+| A5 | Polish | home interior, furniture, UI panels, quest icons, VFX, SFX | rights, contrast, optimization, approved gameplay. **UI panels/icons: UI Asset Pack 02 accepted 2026-12-05 (M3.8-A, local only); fonts Fredoka + Nunito Sans (OFL 1.1, in repo)** |
 
 Naming: `char_player_male_idle_d_v01.png`, `char_player_male_walk_4dir_v01.png`, `terrain_grass_01_v01.png`, `bld_starter_house_v01.png`. Use lower_snake_case, stable IDs. For sheets, top-to-bottom rows D,L,R,U; columns chronological; 128px cells. Master exports outside repo if unapproved; runtime PNG RGBA in Assets after QC. Track source, rights, prompt/version and approval in asset register. Check LFS quota before uploading bulk PNGs. Use temporary geometric art for M1, not concept-board crops.
 

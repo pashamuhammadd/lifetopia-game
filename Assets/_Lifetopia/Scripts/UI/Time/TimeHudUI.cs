@@ -1,3 +1,4 @@
+using TMPro;
 using Lifetopia.TimeSystem;
 using UnityEngine;
 using UnityEngine.UI;
@@ -13,9 +14,9 @@ namespace Lifetopia.UI
     public sealed class TimeHudUI : MonoBehaviour
     {
         [SerializeField] private GameClockHost clockHost;
-        [SerializeField] private Text timeLabel;
-        [SerializeField] private Text dayLabel;
-        [SerializeField] private Text periodLabel;
+        [SerializeField] private TMP_Text timeLabel;
+        [SerializeField] private TMP_Text dayLabel;
+        [SerializeField] private TMP_Text periodLabel;
         [SerializeField] private Image periodIcon;
         [Tooltip("Optional sprites in order: Morning, Daytime, Sunset, Night.")]
         [SerializeField] private Sprite[] periodSprites = new Sprite[4];

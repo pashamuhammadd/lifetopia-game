@@ -12,7 +12,7 @@
 | M6 Online beta | Real-time plaza, chat, visit, reconnect | Server-authoritative movement/rewards, rate limits, reporting, moderation, load tests |
 | M7 Optional Web3 | Wallet link, devnet ownership experiment | Security review, signed challenge, replay protection, no client secrets; no mainnet without approval |
 
-## Status (2026-12-04)
+## Status (2026-12-05)
 
 | Gate | Status | Evidence |
 | --- | --- | --- |
@@ -28,8 +28,8 @@
 | M3.6 Housing System (Housing Asset Pack 01) | **Closed 2026-11-27** (founder acceptance 18/18). Code `61b7e6c`; production `8c7e39de` (build `M3-06-20261127-1037`); rollback `94abb7f9`. Starter house interior (separate additive scene, 8 x 8), Living/Decorating Mode, grid placement with exit reachability, move/rotate(bed)/store, furniture in Rio's Market (prices = baseline), adaptive camera + responsive HUD, session state across scenes. EditMode 230/230; Public build `M3-06-public-20261127-final` verified | `Progress/M3-06-housing.md` |
 | M3.7 Quest & Local Save | **Closed 2026-12-03** (founder acceptance 20/20 on production incl. real phone). Code `e1ef1e1`. Local browser save (Supabase-ready interface, cloud save stays M5), main/backup slots, validation and recovery, auto-save, New Game; tutorial quest Island Starter (8 steps, 50 coins once), quest tracker and game menu. EditMode 246/246. Local build `M3-07-20261203-2232` (10.63 MiB) tested in Chromium. Production `853aa120` (2026-12-03, founder instruction, no preview); rollback `a063dbd4` | `Progress/M3-07-quest-save.md` |
 | M3.8-D Optimization & QA Foundation | **Closed 2026-12-04** (founder acceptance 16/16 on Preview incl. phone). Code `4a61d53`, docs `abcf23b`; verified build `M3-08-D-20261204-0912-v` (8.12 MiB, `dirty:false`) on Preview `97a21f7b`; Public `M3-08-D-public-20261204-0916-v` (6.47 MiB). Production stays M3.7 until all of M3.8 is done. Local build 10.49 → 8.12 MiB (`M3-08-D-20261204-0122`), Public 6.47 MiB; IL2CPP OptimizeSize, stripping High, code DiskSize, splash logo removed; textures stay RGBA32 (measured), atlas rejected (measured). `version.json` schema 2 + "Playtest Build" label. EditMode 246/246, new PlayMode 12/12, browser E2E (M3.7 save compatibility, New Game). Preview `925d945c`; production unchanged `853aa120` | `Progress/M3-08-D-optimization.md` |
-| M3.8-A Visual & UI Polish | Not started (TextMeshPro approved 2026-12-04) | — |
-| M3.8-B Character & Gameplay Animation | Not started (includes Maya and Kai) | — |
+| M3.8-A Visual & UI Polish | **Closed 2026-12-05** (founder acceptance: calibration 15/15 on 2026-12-04, final 20/20 on 2026-12-05 on Preview `7486510f` incl. phone). TextMeshPro (Fredoka SemiBold + Nunito Sans, static SDF atlases), UI Asset Pack 02 (local art, 9-slice, public procedural fallback), HUD 0.8x / mobile min 0.52 / camera 6.05 / reference 1600x900, game menu with Controls view. EditMode 263/263, PlayMode 12/12, browser E2E (New Game, save M3.7 + M3.8-D → M3.8-A). Commit and verified build: see `HANDOVER.md` and the report. Production stays M3.7 | `Progress/M3-08-A-visual-ui-polish.md` |
+| M3.8-B Character & Gameplay Animation | Not started (includes Maya and Kai). Readiness report ready; waiting for founder instruction + Animation Asset Pack | `Progress/M3-08-B-readiness.md` |
 | M3.8-C Audio System | Not started | — |
 | M3.8 Final QA & Release | Not started (after A, B, C) | — |
 | M4 Vertical slice | Not started (M3 gameplay complete; requires founder go-ahead and scope) | `HANDOVER.md` |

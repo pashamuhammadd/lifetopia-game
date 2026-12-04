@@ -136,6 +136,8 @@ Scene rumah terpisah dengan kamera/perspektif sama; lantai grid persegi, dinding
 
 Panel cream dengan outline cokelat lembut, sudut membulat, accent coral dan lagoon; ikon berisi bentuk besar dan shading ringan. Gunakan teks gelap dengan kontras memadai. Judul ramah dan rounded, body sans-serif yang terbaca; usulan font Fredoka + Nunito Sans (verifikasi lisensi sebelum bundling).
 
+**Baseline UI sejak M3.8-A (diterima founder 20/20, 05-12-2026):** gaya Modern Tropical Cozy dari UI Asset Pack 02 (panel cream 9-slice, tombol leaf/cream dengan state pressed/disabled, slot, tab, toast, panel dialog + nameplate, quest panel, progress bar, ikon UI). Teks memakai TextMeshPro: **Fredoka SemiBold** untuk judul dan tombol utama, **Nunito Sans** (Regular/Bold/Italic) untuk body; keduanya OFL 1.1, lisensi sudah diverifikasi dan ikut didistribusikan (`Assets/_Lifetopia/Fonts/`). Ukuran: HUD desktop 0,8x, minimum mobile 0,52 CSS px per reference px, reference canvas 1600 × 900. Art UI Pack 02 hanya di build Local/Cloudflare; build publik memakai bentuk prosedural sebagai fallback.
+
 | Komponen | Layout & behavior |
 | --- | --- |
 | HUD | Atas kiri: avatar, jam/hari; atas kanan: coin, settings. Quest ringkas dapat collapse. |
@@ -147,7 +149,7 @@ Panel cream dengan outline cokelat lembut, sudut membulat, accent coral dan lago
 
 ### Responsive baseline
 
-Reference canvas 1280 × 720, scale with screen size; uji 16:9 desktop, 19.5:9/20:9 HP landscape dan safe area notch. Orientasi portrait pada prototype menampilkan instruksi rotasi yang jelas (usulan). Jangan menempatkan tombol permanen di area gameplay penting.
+Reference canvas 1600 × 900 (sejak M3.8-A; sebelumnya 1280 × 720), scale with screen size, match 0,5, minimum mobile 0,52 CSS px per reference px; kamera outdoor orthographic size 6,05; uji 16:9 desktop, 19.5:9/20:9 HP landscape dan safe area notch. Orientasi portrait pada prototype menampilkan instruksi rotasi yang jelas (usulan). Jangan menempatkan tombol permanen di area gameplay penting.
 
 ### Aksesibilitas
 

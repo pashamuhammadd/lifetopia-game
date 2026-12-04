@@ -1,3 +1,4 @@
+using TMPro;
 using Lifetopia.InventorySystem;
 using UnityEngine;
 using UnityEngine.UI;
@@ -12,7 +13,7 @@ namespace Lifetopia.UI
     {
         [SerializeField] private PlayerProfileHost host;
         [SerializeField] private CanvasGroup group;
-        [SerializeField] private Text label;
+        [SerializeField] private TMP_Text label;
         [SerializeField, Min(0.5f)] private float visibleSeconds = 2.5f;
         [SerializeField, Min(0.05f)] private float fadeSeconds = 0.4f;
 
