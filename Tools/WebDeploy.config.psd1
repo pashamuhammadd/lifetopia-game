@@ -19,9 +19,15 @@
     MinFreeMemoryGB  = 1.5
 
     # Version information shown on the loading screen (version.json).
-    GameVersion      = '0.3.7'
-    Milestone        = 'M3.7'
-    Channel          = 'Development Build'
+    # The channel (Release / Development) is read from the build profile (m_Development), not set here.
+    GameVersion      = '0.3.8'
+    Milestone        = 'M3.8-D'
+
+    # Build traceability (version.json "source"). Build inputs compared with the HEAD commit:
+    SourcePaths      = @('Assets', 'Packages', 'ProjectSettings')
+    # Tracked files that intentionally differ on this machine (recorded with SHA-256, not counted as dirty source).
+    # Web.asset: local profile lists the local-only GameplayPrototype scene (never staged; see HANDOVER.md).
+    LocalOverrideFiles = @('Assets/_Lifetopia/Settings/BuildProfiles/Web.asset')
 
     # Cloudflare Pages (existing project; the scripts never create projects or change domains).
     PagesProject     = 'lifetopia-play'

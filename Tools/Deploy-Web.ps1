@@ -155,7 +155,13 @@ if ($Production -and -not $DryRun) {
 }
 
 # 7. Deploy
+# Source identity comes from the build's own version.json (written when the build was made),
+# not from the working tree at deploy time. Legacy builds without it fall back to the current Git state.
 $git = Get-LtGitInfo
+if ($layout.Version -and ($layout.Version.PSObject.Properties.Name -contains 'commit') -and $layout.Version.commit) {
+    $git = [pscustomobject]@{ Commit = "$($layout.Version.commit)"; Dirty = [bool]$layout.Version.dirty }
+    Write-LtInfo ("Source of this build (version.json): commit {0}, dirty={1}" -f $git.Commit, $git.Dirty)
+} else { Write-LtWarn 'Build has no source commit in version.json; using the current Git state for the deployment record.' }
 $message = "$($layout.Name)"
 if ($layout.Version) { $message = "$($layout.Name) v$($layout.Version.version) $($layout.Version.milestone) ($content)" }
 $wranglerArgs = @('pages', 'deploy', $stage, '--project-name', $project, '--branch', $Branch,

@@ -68,12 +68,20 @@
       function showBuildInfo(v) {
         var lines = [
           '<div class="name">Lifetopia World</div>',
-          '<div>' + esc(v.channel || "Development Build") + ' &middot; v' + esc(v.version || "?") + ' &middot; ' + esc(v.milestone || "?") + '</div>',
-          '<div>Built ' + esc((v.buildDate || "").slice(0, 10)) + '</div>'
+          '<div>' + esc(channelLabel(v)) + ' &middot; v' + esc(v.version || "?") + ' &middot; ' + esc(v.milestone || "?") + '</div>',
+          '<div>Built ' + esc((v.buildDate || "").slice(0, 10)) + (v.commit ? ' &middot; ' + esc(v.commit) + (v.dirty ? '+local' : '') : '') + '</div>'
         ];
         document.querySelector("#build-info").innerHTML = lines.join("");
         var badge = document.querySelector("#build-badge");
-        badge.textContent = "Dev Build v" + (v.version || "?") + " · " + (v.milestone || "?") + " · " + (v.buildDate || "").slice(0, 10);
+        badge.textContent = channelLabel(v) + " v" + (v.version || "?") + " · " + (v.milestone || "?") + " · " + (v.buildDate || "").slice(0, 10) +
+          (v.commit ? " · " + v.commit + (v.dirty ? "+local" : "") : "");
+      }
+      // version.json schema 2: channel is the Unity build configuration ("Release" / "Development").
+      // Older builds wrote the free label "Development Build" for every build.
+      function channelLabel(v) {
+        if (v.channel === "Release") return "Playtest Build";
+        if (v.channel === "Development") return "Development Build";
+        return v.channel || "Build";
       }
       function esc(t) { return String(t).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); }
       fetch("version.json", { cache: "no-store" })

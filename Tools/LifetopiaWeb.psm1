@@ -39,6 +39,106 @@ function Get-LtGitInfo {
     return [pscustomobject]@{ Commit = "$sha".Trim(); Dirty = (@($status | Where-Object { $_ }).Count -gt 0) }
 }
 
+# ---------------------------------------------------------------- Build traceability (M3.8-D)
+
+function Get-LtSha256([string]$Text) {
+    $sha = [System.Security.Cryptography.SHA256]::Create()
+    try { return (($sha.ComputeHash([System.Text.Encoding]::UTF8.GetBytes($Text)) | ForEach-Object { $_.ToString('x2') }) -join '') }
+    finally { $sha.Dispose() }
+}
+
+function Get-LtFileSha256([string]$Path) {
+    return (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash.ToLowerInvariant()
+}
+
+<#
+  Snapshot of what a build is made from. Separates three things that the old Dirty flag mixed up:
+  - Source: tracked build inputs (SourcePaths in the config) compared with the HEAD commit.
+    SourceDirty is true when any of them differs from the commit (modified, deleted or new untracked),
+    except the files declared in LocalOverrideFiles.
+  - LocalOverrides: tracked files that intentionally differ locally (e.g. the local Web build profile
+    that lists GameplayPrototype). Recorded with their SHA-256 so the exact configuration is traceable.
+  - LocalContent: files that are never in Git (Git-ignored files under Assets: original artwork,
+    local scenes and data). Recorded as one fingerprint over path + SHA-256 of every file.
+  Nothing here is uploaded except the summary written into version.json.
+#>
+function Get-LtSourceState {
+    param([switch]$IncludeLocalContent)
+    $cfg = Get-LtConfig
+    $root = Get-LtProjectRoot
+    $full = ((Invoke-LtNative 'git' @('-C', $root, 'rev-parse', 'HEAD')).Output | Select-Object -First 1)
+    $full = "$full".Trim()
+    $branch = "$((Invoke-LtNative 'git' @('-C', $root, 'rev-parse', '--abbrev-ref', 'HEAD')).Output | Select-Object -First 1)".Trim()
+    $paths = @($cfg.SourcePaths)
+    $overrides = @($cfg.LocalOverrideFiles)
+    $status = (Invoke-LtNative 'git' (@('-C', $root, '-c', 'core.quotepath=off', 'status', '--porcelain', '--untracked-files=all', '--') + $paths)).Output
+    $dirty = New-Object System.Collections.ArrayList
+    $overrideState = New-Object System.Collections.ArrayList
+    foreach ($line in @($status | Where-Object { $_ -and $_.Length -gt 3 })) {
+        $code = $line.Substring(0, 2)
+        $p = $line.Substring(3).Trim('"')
+        if ($p -match ' -> ') { $p = ($p -split ' -> ')[-1] }
+        if ($overrides -contains $p) { continue }
+        [void]$dirty.Add([pscustomobject]@{ Path = $p; Status = $code.Trim() })
+    }
+    foreach ($o in $overrides) {
+        $abs = Join-Path $root $o
+        $differs = (@($status | Where-Object { $_ -and $_.Length -gt 3 -and $_.Substring(3).Trim('"') -eq $o }).Count -gt 0)
+        $hash = if (Test-Path -LiteralPath $abs) { Get-LtFileSha256 $abs } else { 'missing' }
+        [void]$overrideState.Add([ordered]@{ path = $o; differsFromCommit = $differs; sha256 = $hash })
+    }
+    # Fingerprint of the uncommitted source changes (current content of every dirty path).
+    $dirtyFp = $null
+    if ($dirty.Count -gt 0) {
+        $sb = New-Object System.Text.StringBuilder
+        foreach ($d in ($dirty | Sort-Object Path)) {
+            $abs = Join-Path $root $d.Path
+            $h = if (Test-Path -LiteralPath $abs -PathType Leaf) { Get-LtFileSha256 $abs } else { 'deleted' }
+            [void]$sb.Append("$($d.Path):$h`n")
+        }
+        $dirtyFp = Get-LtSha256 $sb.ToString()
+    }
+    $local = $null
+    if ($IncludeLocalContent) {
+        $ignored = (Invoke-LtNative 'git' @('-C', $root, '-c', 'core.quotepath=off', 'ls-files', '--others', '--ignored', '--exclude-standard', '--', 'Assets')).Output |
+            Where-Object { $_ } | Sort-Object
+        $sb = New-Object System.Text.StringBuilder
+        $n = 0
+        foreach ($f in @($ignored)) {
+            $abs = Join-Path $root $f
+            if (Test-Path -LiteralPath $abs -PathType Leaf) { [void]$sb.Append("${f}:$(Get-LtFileSha256 $abs)`n"); $n++ }
+        }
+        $local = [ordered]@{ files = $n; fingerprint = (Get-LtSha256 $sb.ToString()) }
+    }
+    return [pscustomobject]@{
+        CommitFull = $full
+        Commit = if ($full.Length -ge 7) { $full.Substring(0, 7) } else { $full }
+        Branch = $branch
+        SourceDirty = ($dirty.Count -gt 0)
+        DirtyFiles = @($dirty)
+        DirtyFingerprint = $dirtyFp
+        LocalOverrides = @($overrideState)
+        LocalContent = $local
+    }
+}
+
+# Reads the build configuration the Unity build actually uses from the Web build profile asset.
+function Get-LtProfileBuildConfig([string]$ProfilePath) {
+    $text = Get-Content -Raw -LiteralPath (Resolve-LtPath $ProfilePath)
+    $dev = [regex]::Match($text, 'm_Development:\s*(\d)').Groups[1].Value
+    $codeOpt = [regex]::Match($text, 'm_CodeOptimization:\s*(\d)').Groups[1].Value
+    $il2cpp = [regex]::Match($text, "il2cppCodeGeneration:'\s*\r?\n\s*- line: '\|\s+WebGL:\s*(\d)").Groups[1].Value
+    $strip = [regex]::Match($text, "managedStrippingLevel:'\s*\r?\n\s*- line: '\|\s+WebGL:\s*(\d)").Groups[1].Value
+    $codeOptNames = @{ '0' = 'RuntimeSpeed'; '1' = 'RuntimeSpeedLTO'; '2' = 'DiskSize'; '3' = 'DiskSizeLTO'; '4' = 'BuildTimes' }
+    $stripNames = @{ '0' = 'Disabled'; '1' = 'Low'; '2' = 'Medium'; '3' = 'High'; '4' = 'Minimal' }
+    return [ordered]@{
+        configuration = if ($dev -eq '1') { 'Development' } elseif ($dev -eq '0') { 'Release' } else { 'Unknown' }
+        codeOptimization = if ($codeOptNames.ContainsKey($codeOpt)) { $codeOptNames[$codeOpt] } else { 'Unknown' }
+        il2cppCodeGeneration = if ($il2cpp -eq '1') { 'OptimizeSize' } elseif ($il2cpp -eq '0') { 'OptimizeSpeed' } else { 'Default (OptimizeSpeed)' }
+        managedStripping = if ($stripNames.ContainsKey($strip)) { $stripNames[$strip] } else { 'Default (Minimal)' }
+    }
+}
+
 function Get-LtFreeMemoryGB {
     $os = Get-CimInstance Win32_OperatingSystem
     return [math]::Round($os.FreePhysicalMemory / 1MB, 2)
@@ -231,7 +331,12 @@ function Write-LtVerifyResult($Result) {
         Write-LtInfo ('Build name: {0} | compression: {1} | files: {2} | total {3:N2} MiB' -f $L.Name, $L.Compression, $L.Files.Count, ($L.TotalBytes / 1MB))
         foreach ($f in @($L.Loader, $L.Framework, $L.Wasm, $L.Data)) { if ($f) { Write-LtInfo ('  {0,-40} {1,12:N0} bytes' -f $f.Rel, $f.Bytes) } }
     }
-    if ($L.Version) { Write-LtInfo ("version.json: v{0} {1} {2} content={3} commit={4}" -f $L.Version.version, $L.Version.milestone, $L.Version.buildDate, $L.Version.contentMode, $L.Version.commit) }
+    if ($L.Version) {
+        Write-LtInfo ("version.json: v{0} {1} {2} content={3} channel={4} commit={5} dirty={6}" -f $L.Version.version, $L.Version.milestone, $L.Version.buildDate, $L.Version.contentMode, $L.Version.channel, $L.Version.commit, $L.Version.dirty)
+        if ($L.Version.PSObject.Properties.Name -contains 'source' -and $L.Version.source.dirty) {
+            Write-LtWarn ("Build was made from uncommitted source ({0} file(s)); not a release from a verified commit." -f @($L.Version.source.dirtyFiles).Count)
+        }
+    }
     foreach ($w in $Result.Warnings) { Write-LtWarn $w }
     foreach ($e in $Result.Errors) { Write-LtErr $e }
     if ($Result.Ok) { Write-LtOk 'Build verification passed' } else { Write-LtErr "Build verification FAILED ($($Result.Errors.Count) error(s))" }

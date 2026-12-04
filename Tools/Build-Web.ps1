@@ -90,6 +90,15 @@ try {
     $logFile = Join-Path $logDir "$Name.log"
     if ((Test-Path -LiteralPath $final) -and -not $Replace) { Stop-Build "Builds/Web/$Name already exists. Choose another -Name or pass -Replace (old one is kept in Builds/Web/_previous)." }
 
+    # 5b. Source snapshot BEFORE Unity starts (what this build is made from).
+    $srcBefore = Get-LtSourceState -IncludeLocalContent:($Variant -eq 'Local')
+    $buildCfg = Get-LtProfileBuildConfig $cfg.BuildProfile
+    if ($srcBefore.SourceDirty) {
+        Write-LtWarn ("Source differs from commit {0} in {1} file(s); version.json will say dirty=true:" -f $srcBefore.Commit, $srcBefore.DirtyFiles.Count)
+        $srcBefore.DirtyFiles | Select-Object -First 15 | ForEach-Object { Write-LtInfo "  $($_.Status) $($_.Path)" }
+    } else { Write-LtOk "Source matches commit $($srcBefore.Commit) (declared local overrides recorded separately)" }
+    Write-LtOk ("Build profile: {0}, code {1}, IL2CPP {2}, stripping {3}" -f $buildCfg.configuration, $buildCfg.codeOptimization, $buildCfg.il2cppCodeGeneration, $buildCfg.managedStripping)
+
     $unityArgs = @('-batchmode', '-quit', '-projectPath', $root, '-activeBuildProfile', $cfg.BuildProfile, '-logFile', $logFile)
     $relIncoming = "$($cfg.BuildRoot)/_incoming/$Name"
     if ($Variant -eq 'Local') { $unityArgs += @('-build', $relIncoming) }
@@ -134,21 +143,38 @@ try {
     if ($exit -ne 0 -or -not $succeeded) { Stop-Build "Unity build failed (exit $exit). See $logFile" }
     Write-LtOk 'Unity build succeeded'
 
-    # 7. version.json
-    $git = Get-LtGitInfo
+    # 7. version.json (schema 2). Source = snapshot taken before Unity started; a change to build inputs
+    #    while Unity was running is reported instead of hidden.
+    $srcAfter = Get-LtSourceState
+    $changedDuring = ($srcAfter.CommitFull -ne $srcBefore.CommitFull) -or ($srcAfter.DirtyFingerprint -ne $srcBefore.DirtyFingerprint)
+    if ($changedDuring) { Write-LtWarn 'Build inputs changed while Unity was running (commit or source files); version.json records sourceChangedDuringBuild=true and dirty=true.' }
+    $isDirty = $srcBefore.SourceDirty -or $changedDuring
     $version = [ordered]@{
+        schema      = 2
         product     = 'Lifetopia World'
-        channel     = $cfg.Channel
+        channel     = $buildCfg.configuration
         version     = $GameVersion
         milestone   = $Milestone
         buildName   = $Name
         buildDate   = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ')
-        commit      = $git.Commit
-        dirty       = $git.Dirty
+        variant     = $Variant
         contentMode = $contentMode
+        commit      = $srcBefore.Commit
+        dirty       = $isDirty
+        source      = [ordered]@{
+            commit                   = $srcBefore.CommitFull
+            branch                   = $srcBefore.Branch
+            dirty                    = $isDirty
+            dirtyFiles               = @($srcBefore.DirtyFiles | Select-Object -First 50 | ForEach-Object { "$($_.Status) $($_.Path)" })
+            dirtyFingerprint         = $srcBefore.DirtyFingerprint
+            sourceChangedDuringBuild = $changedDuring
+        }
+        localOverrides = @($srcBefore.LocalOverrides)
+        localContent   = $srcBefore.LocalContent
+        build       = $buildCfg
         unity       = $projVersion
     }
-    [System.IO.File]::WriteAllText((Join-Path $incoming 'version.json'), ($version | ConvertTo-Json) + "`n", (New-Object System.Text.UTF8Encoding($false)))
+    [System.IO.File]::WriteAllText((Join-Path $incoming 'version.json'), ($version | ConvertTo-Json -Depth 6) + "`n", (New-Object System.Text.UTF8Encoding($false)))
 
     # 8. Verify before promoting
     Write-LtStep 'Verifying new build'
