@@ -129,7 +129,7 @@ Landmark desa (koordinat dunia, scene `GameplayPrototype`):
 Ganti bagian aksi untuk water (6 frame, 128 × 128, kaleng `tool_watering_can`, aliran air **tidak** digambar), harvest (5 frame, 128 × 128), dan cast/hold/reel/catch (arah bawah, 192 × 192, joran `tool_fishing_rod`, sebutkan posisi ujung joran per frame). Untuk NPC: "idle napas 4 frame per arah, kaki diam, kedip di frame 03, desain persis seperti referensi Rio/Maya/Kai".
 
 ## 8. File referensi visual yang perlu dikirim ke ChatGPT
-Path relatif terhadap folder `C:\Projects\lifetopia\`:
+Path relatif terhadap folder induk repo (folder saudara `lifetopia-game`):
 
 | Untuk | File |
 |---|---|
