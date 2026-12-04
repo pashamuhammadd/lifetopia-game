@@ -2,7 +2,7 @@
 
 Newest first. Versions follow `Tools/WebDeploy.config.psd1` (`GameVersion`). Details per milestone in `Progress/`.
 
-## 0.3.8 — M3.8-A Visual & UI Polish (closed 2026-12-05; accepted by founder 20/20 on Preview `7486510f`, calibration 15/15; Preview only, production stays M3.7 until all of M3.8 is done)
+## 0.3.8 — M3.8-A Visual & UI Polish (closed 2026-12-05; accepted by founder 20/20 on Preview `7486510f`, calibration 15/15; verified build `M3-08-A-20261205-0415-v` from `d128735` on Preview `97dd0e53`; Preview only, production stays M3.7 until all of M3.8 is done)
 ### Calibration (accepted by founder 15/15, founder-reported)
 - HUD 20 % smaller on desktop via one shared reference resolution 1600x900 (`HudScale`); phones keep a readable minimum (0.52 CSS px per reference px).
 - Outdoor camera shows 10 % more world (orthographic size 6.05); interior adaptive camera unchanged.

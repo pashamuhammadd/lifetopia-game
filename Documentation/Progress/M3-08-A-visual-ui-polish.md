@@ -64,5 +64,21 @@ Diuji di Preview https://7486510f.lifetopia-play.pages.dev (build `M3-8-A-202612
 
 Catatan: model HP, browser, FPS dan memori tidak dicatat (G-1 tetap terbuka).
 
+## Bagian 4 — Commit, build terverifikasi & preview penutup (05-12-2026)
+| Item | Nilai |
+|---|---|
+| Commit (kode + docs acceptance) | `d128735` di `origin/main` (141 file, staging eksplisit; `Web.asset` lokal tidak di-stage) |
+| Pemeriksaan keamanan | Scan GUID: 137 file kandidat vs 350 GUID aset lokal → 0 rujukan; semua GUID di file publik terselesaikan (0 missing reference); `Verify-WebBuild -ScanRepo` 661 file bersih; tidak ada PNG/screenshot/backup/build/LocalArt/UIPack02/GameplayPrototype di commit; font TTF lewat LFS (OID = SHA-256 di README), lisensi OFL ikut |
+| Local build terverifikasi | **`M3-08-A-20261205-0415-v`**, `Build/` 8,78 MiB (data 3.514.217 B, wasm 5.434.264 B), version.json schema 2: commit `d128735`, **dirty false**, `localOverrides` = `Web.asset` (disengaja), local art 648 file fingerprint `93c8a687…`, Release / IL2CPP OptimizeSize / stripping High / DiskSize |
+| Public build terverifikasi | **`M3-08-A-public-20261205-0418-v`**, `Build/` 6,96 MiB, commit `d128735`, dirty false, content public-placeholder |
+| Tes (Unity batchmode, Editor tertutup) | EditMode **263/263**, PlayMode **12/12** |
+| E2E (build terverifikasi) | New Game PASS; save M3.7 → M3.8-A PASS (`174aee8c` → `5b3de49c`); save M3.8-D → M3.8-A PASS (`46241b46` → `40f7f15d`); responsif 1920x1080, 1366x768, 1280x720, 1024x768, 844x390 + 667x375 (touch), 390x844 portrait: 0 error; TextMeshPro tampil benar di Release + stripping High |
+| Performa | Desktop (mesin ini): load median 0,99 s, 60 FPS idle/jalan. Emulasi HP (bukan HP nyata): load ±22,4 s, ±38 FPS emulasi |
+| Public smoke | load, bag, menu: 0 error, tampilan prosedural, tanpa art lokal |
+| Preview | **`97dd0e53-ad23-4861-8174-19a891755181`** — https://97dd0e53.lifetopia-play.pages.dev (alias preview); smoke live: load 3,8 s, 0 error, Market terbuka |
+| Production | tidak berubah: `853aa120` / `M3-07-20261203-2232` |
+
+Screenshot build terverifikasi (lokal): `M3-08-A-screenshots-local/verified/`.
+
 ### Batasan & backlog
 T-73 (bagian Pack 02 belum dipakai, Batch N tidak aktif), T-74 (label buatan kode masih Truncate), T-75 (focus ring), T-76 (glyph hanya ASCII). G-1 HP nyata tetap terbuka.

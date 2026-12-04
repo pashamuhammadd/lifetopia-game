@@ -9,14 +9,14 @@ Terakhir diperbarui: **5 Desember 2026** (penutupan M3.8-A Visual & UI Polish). 
 |---|---|
 | Milestone terakhir | **M3.7 Quest & Local Save — DITUTUP 03-12-2026** (founder acceptance 20/20 di production, termasuk HP nyata) |
 | Milestone terakhir (update) | **M3.8-D Optimization & QA Foundation — DITUTUP 04-12-2026** (founder acceptance 16/16 di Preview termasuk HP). Kode `4a61d53`, docs `abcf23b`, build terverifikasi `M3-08-D-20261204-0912-v` (`dirty:false`) |
-| Milestone terakhir (update) | **M3.8-A Visual & UI Polish — DITERIMA founder 05-12-2026** (kalibrasi 15/15 pada 04-12-2026, final 20/20 pada 05-12-2026 di Preview `7486510f`, termasuk HP). Commit, build terverifikasi dan preview penutup: lihat baris "Preview terakhir" dan laporan `Progress/M3-08-A-visual-ui-polish.md` |
+| Milestone terakhir (update) | **M3.8-A Visual & UI Polish — DITERIMA founder 05-12-2026** (kalibrasi 15/15 pada 04-12-2026, final 20/20 pada 05-12-2026 di Preview `7486510f`, termasuk HP). Kode + docs `d128735`, build terverifikasi `M3-08-A-20261205-0415-v` (`dirty:false`) di Preview `97dd0e53`. Laporan `Progress/M3-08-A-visual-ui-polish.md` |
 | Sedang berjalan | Tidak ada. Berikutnya **M3.8-B Character & Gameplay Animation** (termasuk Maya dan Kai), hanya atas instruksi founder setelah Animation Asset Pack siap. Laporan kesiapan: `Progress/M3-08-B-readiness.md`. Urutan M3.8: D (selesai) → A (selesai) → B → C → Final QA |
 | Production | **Tetap M3.7 sampai seluruh M3.8 selesai (keputusan founder 04-12-2026).** https://play.lifetopiaworld.io = deployment **`853aa120`**, build **`M3-07-20261203-2232`** (v0.3.7 M3.7, art asli, 10,63 MiB) — 03-12-2026 atas instruksi founder, tanpa preview |
 | Rollback target | **`a063dbd4`** (M3.6 + favicon, build `M3-06-20261202-1332`); sebelumnya `8c7e39de` (M3.6 asli) |
-| Preview terakhir | **`97a21f7b-6eb2-4208-bb7b-b7ddde93d785`** (04-12-2026) build terverifikasi `M3-08-D-20261204-0912-v` (v0.3.8, art asli, `Build/` 8,12 MiB, source `abcf23b`, dirty false) — https://97a21f7b.lifetopia-play.pages.dev. Sebelumnya `925d945c` (build acceptance, source `5c21887` dirty) |
-| Kode | `main` di GitHub; commit fitur M3.7 `e1ef1e1` + commit dokumentasi penutupan sesudahnya (lihat `git log`) |
-| Automated tests | M3.8-A (04-12-2026, Editor): **EditMode 263/263**, **PlayMode 12/12**, E2E New Game + save M3.7/M3.8-D → M3.8-A PASS. Sebelumnya: **EditMode 246/246** + **PlayMode 12/12** (`Lifetopia.Tests.PlayMode`; keduanya diulang 04-12-2026 di Unity batchmode dari `abcf23b`) + E2E browser `Tools/E2E/` (kompatibilitas save M3.7, New Game, performa) |
-| Public Web Build | `M3-08-D-public-20261204-0916-v` (placeholder, dari `abcf23b`, dirty false): sukses, `Build/` 6,47 MiB, verifikasi + smoke test, 0 error, tanpa art lokal |
+| Preview terakhir | **`97dd0e53-ad23-4861-8174-19a891755181`** (05-12-2026) build terverifikasi `M3-08-A-20261205-0415-v` (v0.3.8 M3.8-A, art asli, `Build/` 8,78 MiB, source `d128735`, dirty false) — https://97dd0e53.lifetopia-play.pages.dev. Sebelumnya `7486510f` (build acceptance M3.8-A, source `635899c` dirty) dan `97a21f7b` (M3.8-D terverifikasi) |
+| Kode | `main` di GitHub; M3.8-A: commit fitur + docs `d128735`, lalu commit dokumentasi penutupan (lihat `git log`) |
+| Automated tests | M3.8-A (05-12-2026, Unity batchmode dari `d128735`): **EditMode 263/263**, **PlayMode 12/12**; E2E browser pada build terverifikasi: New Game PASS, save M3.7 → M3.8-A PASS, save M3.8-D → M3.8-A PASS, responsif 7 ukuran 0 error |
+| Public Web Build | `M3-08-A-public-20261205-0418-v` (placeholder, dari `d128735`, dirty false): `Build/` 6,96 MiB, verifikasi + smoke test (bag, menu), 0 error, tanpa art lokal |
 | Unity | 6000.3.29f1, 2D Built-In, Web build profile; Unity Pipeline 1.0.1. Unity CLI **1.3.0** (ter-update otomatis oleh Windows 03-12-2026; founder memutuskan dipertahankan 04-12-2026) |
 
 ## 2. Milestone selesai
