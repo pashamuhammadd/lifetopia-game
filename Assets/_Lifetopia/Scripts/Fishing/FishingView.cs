@@ -9,6 +9,12 @@ namespace Lifetopia.Fishing
     /// </summary>
     public sealed class FishingView : MonoBehaviour
     {
+        /// <summary>
+        /// Optional (M3.8-B): the player's current rod tip, offset from the feet, from the action pose being shown.
+        /// When null or it returns false, <c>rodTipOffset</c> is used (public build / no pose art).
+        /// </summary>
+        public System.Func<Vector2?> RodTipProvider { get; set; }
+
         [SerializeField] private FishingVisualSet visuals;
         [SerializeField] private SpriteRenderer bobber;
         [SerializeField] private SpriteRenderer ripple;
@@ -26,6 +32,13 @@ namespace Lifetopia.Fishing
         private float _t, _splashT = -1f;
 
         private void Awake() => HideAll();
+
+        /// <summary>Line / bobber currently drawn (tests).</summary>
+        public bool LineVisible => line != null && line.enabled;
+        public bool BobberVisible => bobber != null && bobber.enabled;
+
+        /// <summary>Bobber position of the current (or last) attempt.</summary>
+        public Vector3 Anchor => _anchor;
 
         public void Begin(Transform player, Vector3 anchor)
         {
@@ -58,8 +71,14 @@ namespace Lifetopia.Fishing
                     if (line != null) line.enabled = false;
                     break;
                 case FishingState.Failure:
-                case FishingState.Cancelled:
                     if (bobber != null) bobber.sprite = Set().BobberIdle;
+                    break;
+                case FishingState.Cancelled:
+                    // M3.8-B: the rod is put away at once (the player returns to idle), so the line and bobber go too;
+                    // otherwise the line would hang from the idle sprite while the "Cancelled" panel stays open.
+                    if (bobber != null) bobber.enabled = false;
+                    if (ripple != null) ripple.enabled = false;
+                    if (line != null) line.enabled = false;
                     break;
                 case FishingState.Idle:
                     HideAll();
@@ -71,6 +90,13 @@ namespace Lifetopia.Fishing
         {
             foreach (SpriteRenderer r in new[] { bobber, ripple, splash, line }) if (r != null) r.enabled = false;
             enabled = false;
+        }
+
+        /// <summary>Rod tip offset in use this frame (pose art when available, else the serialized offset).</summary>
+        public Vector2 CurrentRodTip()
+        {
+            Vector2? tip = RodTipProvider?.Invoke();
+            return tip ?? rodTipOffset;
         }
 
         private FishingVisualSet Set()
@@ -89,7 +115,7 @@ namespace Lifetopia.Fishing
         {
             _t += Time.deltaTime;
             float castT = _state == FishingState.Casting ? Mathf.Clamp01(_t / 0.3f) : 1f;
-            Vector3 tip = _player != null ? _player.position + (Vector3)rodTipOffset : _anchor;
+            Vector3 tip = _player != null ? _player.position + (Vector3)CurrentRodTip() : _anchor;
 
             // Bobber: arcs out while casting, bobs gently while waiting, dips on a bite.
             Vector3 pos = Vector3.Lerp(tip, _anchor, castT) + Vector3.up * Mathf.Sin(castT * Mathf.PI) * 0.6f;

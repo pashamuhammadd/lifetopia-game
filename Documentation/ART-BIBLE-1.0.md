@@ -55,7 +55,7 @@ Unity 2D orthographic camera menghadap bidang XY secara tegak lurus. Tampilan 2.
 
 | Parameter | Standar awal |
 | --- | --- |
-| Grid & PPU | 1 sel = 1 Unity unit; terrain tile 64 × 64 px; 64 pixels per unit untuk seluruh sprite dunia. |
+| Grid & PPU | 1 sel = 1 Unity unit; terrain tile 64 × 64 px; 64 pixels per unit untuk seluruh sprite dunia. **Pengecualian (founder 06-12-2026): sprite Side Fishing Animation Pack 03 memakai PPU 60** karena digambar ±7 % lebih kecil dari idle; dengan PPU 60 tinggi efektifnya setara idle (±104 px). Pengecualian lain harus diukur dan disetujui founder. |
 | Karakter | Canvas 128 × 128 px; tinggi gambar karakter ±96–112 px (1,5–1,75 unit), titik kaki (64,16) dari kiri bawah. |
 | Bangunan kecil | Footprint 3 × 3 atau 4 × 3 sel; art visual dapat melampaui footprint. Collider hanya area dasar, pintu tetap dapat diakses. |
 | Pohon | Footprint 1 × 1 sel; sprite contoh 128 × 192 px; pivot dasar batang, canopy menutupi karakter di belakang. |
@@ -179,3 +179,16 @@ Assets/Art/Lifetopia/{Characters,Terrain,Buildings,Props,Items,UI,VFX}; simpan m
 Sprite (2D and UI), PPU 64 untuk world, filter Bilinear (bukan Point), mipmaps off untuk baseline 2D, alpha transparency on; sprite atlas dengan padding ≥4 px, max atlas 2048 awal, uji kompresi platform agar tepi bersih. UI icons bebas PPU sesuai layout. Sprite sheet slicing grid dan pivot custom. Jangan gunakan gambar konsep utuh sebagai tilemap.
 
 Checklist approve: transparansi bersih; canvas/pivot benar; style/palette/scale cocok; tidak ada watermark/teks; tile seam lolos; animasi stabil; sorting/collider lolos; profil memory/build Web; catat sumber/lisensi, prompt, versi dan status approval. ChatGPT membuat art; Claude Code mengimpor, menguji dan memperbaiki teknis; founder menyetujui. Belum ada aset game-ready atau pengujian Unity dalam dokumen ini.
+
+## Animasi karakter (M3.8-B, disetujui founder 06-12-2026)
+- Pose aksi bersifat cut-out (bukan full-body), 128 × 128 px, pivot kaki (0,5; 0,125), sama dengan idle.
+  - Animation Pack 02: farming 4 arah, fishing arah bawah, NPC idle bernapas, dan VFX.
+  - Animation Pack 03: fishing arah kanan, PPU 60.
+  - Keduanya lokal saja dan tidak masuk GitHub.
+- Arah pose:
+  - farming menghadap petak yang dikerjakan;
+  - fishing menghadap bobber;
+  - arah tanpa art memakai pose bawah, bukan sprite depan yang diputar atau dibalik.
+- Paket baru wajib cocok dengan idle dalam tinggi badan, lebar kepala, palet, garis luar, dan titik kaki. Ukur dulu sebelum memakai PPU berbeda.
+- Jangan menggambar tali pancing, kail, atau bobber di sprite. Game menggambarnya dari rod tip per frame.
+

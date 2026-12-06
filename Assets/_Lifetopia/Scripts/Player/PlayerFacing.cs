@@ -27,6 +27,17 @@ namespace Lifetopia.Player
 
         private void Awake() => Facing = initialFacing;
 
+        /// <summary>
+        /// Turns to <paramref name="direction"/> without moving (M3.8-B: face the farm plot being worked).
+        /// Presentation only: targeting, movement and colliders do not read facing. The next input wins again.
+        /// </summary>
+        public void Face(FacingDirection direction)
+        {
+            if (direction == Facing) return;
+            Facing = direction;
+            StateChanged?.Invoke();
+        }
+
         private void Update()
         {
             Vector2 move = input != null ? input.Move : Vector2.zero;

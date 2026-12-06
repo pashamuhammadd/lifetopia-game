@@ -8,6 +8,9 @@ namespace Lifetopia.Player
     /// Walk plays only while there is move intent AND real Rigidbody speed, so pushing into a
     /// wall shows idle, not walking in place. It never mirrors, bobs or scales the sprite to fake
     /// motion. Missing clips fall back to idle, then to idle Down (SpriteFrameMath.ResolveClip).
+    /// M3.8-B: <see cref="PlayAction"/> temporarily shows an action clip (farming/fishing pose) instead of
+    /// idle/walk. Actions are visual only; the root, collider and movement are untouched. A one-shot action
+    /// returns to idle/walk when it ends (or, if interruptible, as soon as the player walks).
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class SpriteCharacterView : MonoBehaviour
@@ -36,6 +39,22 @@ namespace Lifetopia.Player
         private float _pendingTime;
         private System.Func<bool, FacingDirection, bool> _hasFrames;
 
+        private readonly ActionPlayback _action = new ActionPlayback();
+        private Sprite[] _actionFrames;
+        private bool _actionActive;
+        private bool _actionHoldLast;
+        private bool _actionInterruptible;
+        private int _actionShown = -1;
+
+        /// <summary>Raised once when an action reaches its contact frame (cosmetic feedback only).</summary>
+        public event System.Action ActionContact;
+        /// <summary>Raised when an action ends or is stopped (for any reason).</summary>
+        public event System.Action ActionEnded;
+
+        public bool IsPlayingAction => _actionActive;
+        /// <summary>Frame of the current action (-1 when none).</summary>
+        public int ActionFrame => _actionActive ? _action.Frame : -1;
+
         /// <summary>Clip actually shown after fallback (for tests and debugging).</summary>
         public bool ShownWalking { get; private set; }
         public FacingDirection ShownDirection { get; private set; }
@@ -55,8 +74,70 @@ namespace Lifetopia.Player
             UpdateState(0f);
         }
 
+        private void OnDisable() => StopAction();
+
+        /// <summary>
+        /// Shows <paramref name="frames"/> instead of idle/walk. <paramref name="holdLast"/>: a one-shot keeps its last
+        /// frame until <see cref="StopAction"/>; otherwise it returns to idle/walk when done. <paramref name="interruptible"/>:
+        /// walking ends the action at once. Returns false (nothing changes) when there are no frames.
+        /// </summary>
+        public bool PlayAction(Sprite[] frames, float fps, bool loop, int contactFrame, bool holdLast, bool interruptible)
+        {
+            if (spriteRenderer == null || !CharacterActionSet.IsComplete(frames)) return false;
+            if (_actionActive) EndAction(false);
+            _actionFrames = frames;
+            _actionHoldLast = holdLast && !loop;
+            _actionInterruptible = interruptible;
+            _actionActive = true;
+            _actionShown = -1;
+            _action.Start(frames.Length, fps, loop, contactFrame);
+            ShowActionFrame(_action.Frame);
+            if (_action.ContactReached) ActionContact?.Invoke();
+            return true;
+        }
+
+        /// <summary>Ends any action and returns to idle/walk at once.</summary>
+        public void StopAction()
+        {
+            if (_actionActive) EndAction(true);
+        }
+
+        private void EndAction(bool reselect)
+        {
+            _actionActive = false;
+            _actionFrames = null;
+            _actionShown = -1;
+            _action.Stop();
+            if (reselect)
+            {
+                _hasClip = false; // force idle/walk to be shown again
+                if (isActiveAndEnabled) UpdateState(0f);
+            }
+            ActionEnded?.Invoke();
+        }
+
+        private bool UpdateAction(float deltaTime)
+        {
+            if (!_actionActive) return false;
+            if (_actionInterruptible && facing != null && facing.IsWalking) { EndAction(true); return false; }
+            int frame = _action.Advance(deltaTime);
+            if (_action.ContactReached) ActionContact?.Invoke();
+            if (!_actionActive) return false; // a listener stopped it
+            if (_action.Finished && !_actionHoldLast) { EndAction(true); return false; }
+            ShowActionFrame(frame);
+            return true;
+        }
+
+        private void ShowActionFrame(int index)
+        {
+            if (index == _actionShown || _actionFrames == null) return;
+            _actionShown = index;
+            spriteRenderer.sprite = _actionFrames[index];
+        }
+
         private void LateUpdate()
         {
+            if (UpdateAction(Time.deltaTime)) return;
             UpdateState(Time.deltaTime);
             if (_frames == null || _frames.Length <= 1) return;
             _clipTime += Time.deltaTime;

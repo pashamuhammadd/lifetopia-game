@@ -2,6 +2,21 @@
 
 Newest first. Versions follow `Tools/WebDeploy.config.psd1` (`GameVersion`). Details per milestone in `Progress/`.
 
+## 0.3.8 — M3.8-B Character & Gameplay Animation (closed 2026-12-06; accepted by founder 42/42: initial 28/28 on Preview `a645ae89` + direction revision 14/14 on Preview `531f36c5`, founder-reported; Preview only, production stays M3.7 until all of M3.8 is done)
+### Revision (2026-12-06)
+- Farm poses (hoe, plant, water, harvest) face the plot actually worked (player → plot, larger axis wins; dead zone 0.4 keeps the current facing); the player turns to the plot. Targeting, reach and rules unchanged.
+- Fishing poses face the bobber: right-facing cast/wait/reel/catch/fail from local Animation Pack 03 (18 PNG, PPU 60 to match the idle size); the line starts at the per-frame right rod tip. Timing, difficulty and rewards unchanged.
+- Cancelling fishing hides the line, bobber and ripple at once.
+- Tests: EditMode 279, PlayMode 17; E2E `m38b-farm-sides.js`, `m38b-fishing-flow.js`, `m38b-mobile-touch.js`.
+### Added
+- Player action poses (local Animation Pack 02, cut-out): hoe/plant/water/harvest in 4 directions after a successful farm action; cast/wait/reel/catch/fail while fishing, following the fishing states. Visual only: rules, rewards and saves are unchanged and never repeated by an animation.
+- Fishing line starts at the rod tip of the shown frame (one line, one bobber).
+- Lightweight sprite VFX (pooled, no particles): soil, water, harvest sparkle, reward sparkle.
+- Maya (near the Welcome board) and Kai (near the dock) with English dialogue and portraits; Rio, Maya and Kai breathe while idle.
+- Dialogue box shows an optional speaker portrait; signs keep the approved layout.
+### Tests
+- EditMode 276 (13 new), PlayMode 15 (3 new); browser E2E `Tools/E2E/m38b-actions-flow.js`.
+
 ## 0.3.8 — M3.8-A Visual & UI Polish (closed 2026-12-05; accepted by founder 20/20 on Preview `7486510f`, calibration 15/15; verified build `M3-08-A-20261205-0415-v` from `d128735` on Preview `97dd0e53`; Preview only, production stays M3.7 until all of M3.8 is done)
 ### Calibration (accepted by founder 15/15, founder-reported)
 - HUD 20 % smaller on desktop via one shared reference resolution 1600x900 (`HudScale`); phones keep a readable minimum (0.52 CSS px per reference px).

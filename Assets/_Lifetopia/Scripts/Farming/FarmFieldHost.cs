@@ -35,6 +35,11 @@ namespace Lifetopia.Farming
 
         /// <summary>Raised after a successful farm action (quests).</summary>
         public event System.Action<FarmAction> ActionPerformed;
+        /// <summary>
+        /// Raised after a successful farm action with the plot index (M3.8-B, visuals only: player pose + VFX).
+        /// Listeners must never perform farm actions, consume items or give rewards.
+        /// </summary>
+        public event System.Action<FarmAction, int> ActionSucceeded;
         /// <summary>Raised after any plot change, including restores (auto-save).</summary>
         public event System.Action StateChanged;
 
@@ -121,6 +126,7 @@ namespace Lifetopia.Farming
             {
                 plots[index].Pulse();
                 ActionPerformed?.Invoke(action);
+                ActionSucceeded?.Invoke(action, index);
                 if (action == FarmAction.Harvest && cropBefore != null)
                     profileHost.Notify($"+{cropBefore.HarvestQuantity} {cropBefore.HarvestItem.DisplayName}");
             }
@@ -130,6 +136,13 @@ namespace Lifetopia.Farming
             }
             RefreshPlot(index, true);
             return result;
+        }
+
+        /// <summary>World position of plot <paramref name="index"/> (centre of its view); null when invalid.</summary>
+        public Vector3? PlotPosition(int index)
+        {
+            if (plots == null || index < 0 || index >= plots.Length || plots[index] == null) return null;
+            return plots[index].transform.position;
         }
 
         /// <summary>Snapshot for the local save; null before the farm started.</summary>

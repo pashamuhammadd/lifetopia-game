@@ -44,7 +44,15 @@ namespace Lifetopia.Fishing
         private bool _started;
         private System.Random _random;
 
+        /// <summary>
+        /// Raised after every attempt state change, once the reward (if any) was handled (M3.8-B: player pose).
+        /// Visual listeners only; they must never award, consume or save.
+        /// </summary>
+        public event System.Action<FishingState> VisualStateChanged;
+
         public bool IsFishing => _blocked;
+        public FishingView View => view;
+        public FishingSettings Settings => config != null ? config.Settings : default;
         public FishingSession Session => _session;
         public FishingRewards Rewards => _rewards;
         /// <summary>Message of the last result for tests/tools (e.g. "Caught a Reef Fish!").</summary>
@@ -205,6 +213,7 @@ namespace Lifetopia.Fishing
             }
             if (_session.IsFinished) _resultTimer = config.ResultSeconds;
             Refresh();
+            VisualStateChanged?.Invoke(state);
         }
 
         private void EndAttempt()

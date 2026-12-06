@@ -88,7 +88,7 @@ Source: `Progress/M2-art-calibration-final.md`, `DECISIONS.md` (M2 calibration d
 | T-53 | P3 | Rio/NPC idle breathing (optional, feet fixed) and a small trade animation/feedback; with T-42/T-46 character action animations (kept at M3.5 close) |
 | T-54 | P2 | Market sound effects (buy, sell, refused) with the mute option (with T-45/T-46b) (kept at M3.5 close) |
 | T-55 | P2 | (kept at M3.5 close) Gamepad for the market (stick = navigate, South = confirm, Start = close; Tab has no gamepad equivalent yet); part of V-3 |
-| T-56 | P2 | Place Maya and Kai (assets imported locally, not in game) — **scheduled for M3.8-B** (founder 2026-12-04) |
+| T-56 | P2 | Place Maya and Kai — **done in M3.8-B** (accepted 2026-12-06) |
 | T-57 | P1 | **Done in M3.7 (closed 2026-12-03).** (M3.6) House layout persistence: `HouseLayoutData` (versioned, validated `TryLoad`) is ready; store it with the M3.7 local save (with T-41/T-52). Reload still resets the house |
 | T-58 | P2 | (M3.6) Art QC: `bed_north` calibrated 2026-11-27 with uniform visual scale 1.3 (founder). Still open: `table_west` much smaller than `table_north` — calibrate/re-export before enabling more rotations; a re-exported bed_north at final size would let the scale return to 1.0 |
 | T-59 | P2 | (M3.6) Enable west variants for table/stool/chair/wardrobe/bookshelf/chest after art calibration; currently reserve |
@@ -109,6 +109,10 @@ Source: `Progress/M2-art-calibration-final.md`, `DECISIONS.md` (M2 calibration d
 | T-74 | P2 | (M3.8-A) Some code-built labels (quest tracker, housing, menu) still use TMP Truncate with auto-size; if a translation or longer text is added, check that no line disappears (prefab short labels now use Overflow, guarded by a test) |
 | T-75 | P2 | (M3.8-A) Keyboard focus ring / gamepad navigation highlight not shown (focus_ring art not used); add with gamepad support (V-3) |
 | T-76 | P2 | (M3.8-A) Fonts: only ASCII + basic punctuation in the static atlases; other languages need new atlases |
+| T-77 | P2 | (M3.8-B) Action poses are cut-out (arms/tools rotate, body static); hoe Down swings beside the feet. A hand-drawn full-body set would read better (ChatGPT asset prompt when founder wants it) |
+| T-78 | P3 | (M3.8-B revision 2) ~~Fishing poses face Down only~~ — done 2026-12-06 with Animation Pack 03 (right-facing, PPU 60), accepted 14/14. Remaining: left/up fishing art for future spots (fallback Down) |
+| T-79 | P3 | (M3.8-B) NPC idle has no blink; VFX are small/faint by design (scale option if founder wants) |
+| T-80 | P3 | (M3.8-B) ~~Player does not turn toward the plot~~ — done in revision 1 (2026-12-06) |
 | T-19 | P2 | `Data/` is now partly public (`Data/Items`); `Data/Characters` stays local — keep `.git/info/exclude` in sync |
 
 ## Item icons to produce (M3.1, Art Bible §05: 128×128, 12 px padding)
