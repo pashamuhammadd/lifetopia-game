@@ -265,3 +265,48 @@ Founder menguji Preview `531f36c5` (build `M3-08-B-20261206-rev`): **14/14 lulus
 
 Rod tip kanan diukur visual per frame (rumus (px−64)/60, (112−py)/60). Catch tanpa joran. SHA-256 18/18 cocok. Tidak ada frame yang ditolak.
 
+
+## Commit, build terverifikasi & preview penutup (06-12-2026)
+
+**Commit dan push** (disetujui founder setelah semua pemeriksaan lulus): `81bee7d` "feat(m3.8-b): character & gameplay animation - action poses, VFX, Maya and Kai" → `origin/main` (112252e..81bee7d).
+- 46 file di-stage satu per satu (tanpa `git add -A`): 8 script yang diubah, 13 file baru beserta `.meta` (prefab `Npc_Villager`, `TalkingNpc`, `ActionPlayback`, `CharacterAction`, `CharacterActionSet`, `PlayerActionAnimator`, `Vfx/*`), 2 file tes, 4 skrip E2E, dan dokumen.
+- Pemeriksaan sebelum commit:
+  - GUID scan: 0 referensi ke aset lokal. Prefab hanya merujuk script, `tmp_circle_64.png` yang memang ter-track, dan GUID builtin.
+  - Secret scan (`Verify-WebBuild -ScanRepo`): 691 file, bersih.
+  - Tidak ada PNG untracked yang ikut di-stage.
+- `Web.asset` lokal **tidak** di-stage. Pack 02/03, screenshot, backup, ScriptableObject lokal, scene privat, dan artefak build tidak masuk GitHub.
+
+**Build terverifikasi** (dibuat satu per satu dengan Editor tertutup):
+
+| Build | Varian | Source | `Build/` | Total | Catatan |
+|---|---|---|---|---|---|
+| `M3-08-B-20261206-2211-v` | Local | `81bee7d`, dirty false | 9,81 MiB | 9,95 MiB | localContent 1055 file, fingerprint `d6ca6b1e…1122`; localOverrides = `Web.asset` |
+| `M3-08-B-public-20261206-2209-v` | Public | `81bee7d`, dirty false | 6,82 MiB | 6,97 MiB | `contentMode` public-placeholder, tanpa art lokal |
+
+Keduanya memakai: version.json schema 2, Release, IL2CPP OptimizeSize, Stripping High, Disk Size, Brotli, dan baseline HUD/kamera/joystick/TMP M3.8-A.
+
+**Tes yang benar-benar dijalankan:**
+- Unity batchmode dari `81bee7d`: **EditMode 279/279**, **PlayMode 17/17**, exit 0.
+- E2E browser pada build Local terverifikasi (server lokal):
+  - farming 4 sisi PASS (tilled 0→4, benih 3→2);
+  - fishing cancel/catch/fail PASS (+1 ikan sekali, cancel/fail tidak menambah);
+  - aksi + dialog Maya PASS;
+  - mobile emulasi sentuh 844×390 PASS (cancel → 0 ikan, cangkul → +1 tilled);
+  - New Game PASS;
+  - save compat M3.7, M3.8-D, M3.8-A, dan M3.8-B-rev → terverifikasi: **4/4 PASS** (rantai `M3-08-B-20261205-0506` → terverifikasi tidak dijalankan; format save-nya identik dengan rev);
+  - responsif 1280×720, 1920×1080, 1366×768, 844×390, 667×375: 0 error, canvas penuh.
+- Double-transaction di Preview live: 5× E cepat dengan cangkul → 1 tilled; 5× E dengan benih → benih −1 saja. PASS, 0 error. Selain itu ada tes EditMode `SameAttempt_NeverPaysTwice`, `SpamPresses_OneAward`, dan `Harvest_Twice_GivesOnlyOneCrop`.
+- Public terverifikasi: smoke test (jalan, bag) 0 error.
+
+**Performa** (mesin dev, Intel UHD, Chromium Playwright):
+- Desktop 1280×720: muat ±1,1 s (lokal, tanpa throttling), **60 FPS** idle/jalan, frame terburuk ±17 ms.
+  - Run pertama hanya ±34 FPS karena tab lain masih menjalankan game. Setelah tab dikosongkan, hasilnya 60 FPS.
+- **Emulasi** mobile (CPU 4×, ±4 Mbit/s, 844×390 DPR3): muat ±25 s, ±36 FPS. Ini **bukan** pengukuran HP nyata.
+
+**Preview penutup:**
+- **`0508ace8-27de-41aa-9542-0771d9b2fffe`**, build `M3-08-B-20261206-2211-v`: https://0508ace8.lifetopia-play.pages.dev (alias https://preview.lifetopia-play.pages.dev).
+- Pemeriksaan pasca-deploy sempat melaporkan 404 sementara pada `framework.js.br` sesaat setelah upload. Dicek ulang ±1 menit kemudian: keempat file 200 dengan `Content-Encoding: br`.
+- Smoke test live: muat ±4,3 s, fishing dan farming berjalan, `version.json` commit `81bee7d` dirty false `local-art`, 0 error.
+- **Production tidak berubah:** `853aa120-590b-4905-bfd8-5e4ddd800ef3`, dicek lewat wrangler dan `version.json` live `M3-07-20261203-2232`.
+
+**Status: M3.8-B DITUTUP.** Sisa backlog: T-77 (full-body animation, polish hoe Down), T-78 (fishing kiri/atas), T-79 (NPC blink). M3.8-C belum dimulai; readiness ada di `M3-08-C-audio-readiness.md`.

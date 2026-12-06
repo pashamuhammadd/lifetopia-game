@@ -3,6 +3,7 @@
 Newest first. Versions follow `Tools/WebDeploy.config.psd1` (`GameVersion`). Details per milestone in `Progress/`.
 
 ## 0.3.8 — M3.8-B Character & Gameplay Animation (closed 2026-12-06; accepted by founder 42/42: initial 28/28 on Preview `a645ae89` + direction revision 14/14 on Preview `531f36c5`, founder-reported; Preview only, production stays M3.7 until all of M3.8 is done)
+- Verified build `M3-08-B-20261206-2211-v` from `81bee7d` (dirty false) on Preview `0508ace8`; Public `M3-08-B-public-20261206-2209-v` (6,82 MiB). M3.8-C audio readiness written (no implementation).
 ### Revision (2026-12-06)
 - Farm poses (hoe, plant, water, harvest) face the plot actually worked (player → plot, larger axis wins; dead zone 0.4 keeps the current facing); the player turns to the plot. Targeting, reach and rules unchanged.
 - Fishing poses face the bobber: right-facing cast/wait/reel/catch/fail from local Animation Pack 03 (18 PNG, PPU 60 to match the idle size); the line starts at the per-frame right rod tip. Timing, difficulty and rewards unchanged.
