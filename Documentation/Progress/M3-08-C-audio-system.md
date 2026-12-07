@@ -370,3 +370,4 @@ Footstep yang benar-benar ada: rumput dan **jalan tanah memakai `sfx_step_grass`
 - **Fingerprint audio:** `eae4614a29703c48ab94f47d13b0a91841e559b6ccf8e8fe71ecda2cccbb5f24`.
 - **Tes:** EditMode 315/315. PlayMode 30/30 ×3. Guard 17/17. E2E browser lengkap pada build final, SAVE-4 dua arah, Edge smoke dan dry-run deploy, semuanya lulus (rinciannya di `M3-08-final-qa.md`). Firefox tidak diuji karena tidak terinstal.
 - **Status: M3.8-C DITUTUP secara teknis.** Deploy Preview menunggu persetujuan founder. Production M3.7 `853aa120` tidak berubah.
+- **Final Founder Acceptance v0.3.8 di Preview `5bffdbaa` (07-12-2026, founder-reported): 38/38 lulus**, termasuk audio desktop dan Android Chrome nyata. Keputusan: GO for Production Release (`M3-08-final-qa.md` §15).

@@ -1,6 +1,6 @@
 # M3.8 Final QA otomatis — Laporan (07-12-2026)
 
-Status: **Final QA otomatis selesai pada verified build dari commit `cb5d046`. Semua tes yang dijalankan LULUS.** Belum deploy. Deploy Preview menunggu persetujuan founder. Production tetap M3.7 `853aa120`.
+Status: **Final QA otomatis selesai pada verified build dari commit `cb5d046`. Semua tes yang dijalankan LULUS. Preview sudah di-deploy dan terverifikasi (07-12-2026, §14).** Production tetap M3.7 `853aa120`. Menunggu Final Founder Acceptance (desktop + HP nyata) dan persetujuan Production Release yang terpisah.
 Rencana: `M3-08-final-qa-readiness.md`. Laporan audio: `M3-08-C-audio-system.md`. Lisensi: `../AUDIO-LICENSES.md`.
 
 Aturan laporan ini: hanya yang **benar-benar dijalankan** yang ditandai LULUS. Yang tidak dijalankan ditulis "tidak diuji" beserta alasannya. Semua tes browser memakai profil Playwright terisolasi di `http://127.0.0.1:8765`. Save asli founder tidak disentuh.
@@ -157,3 +157,39 @@ Tidak ada bug baru yang ditemukan di Final QA otomatis. Hal-hal yang masih ada d
 .\Tools\Deploy-Web.ps1 -SkipBuild -BuildPath Builds/Web/M3-08-C-20261207-1519-v -ArtworkApproved -AudioApproved eae4614a29703c48ab94f47d13b0a91841e559b6ccf8e8fe71ecda2cccbb5f24
 ```
 Tanpa `-Production`, jadi yang dibuat adalah branch `preview`. Setelah deploy, periksa bahwa production masih `853aa120`, lalu laporkan URL Preview.
+
+## 14. Preview Cloudflare (07-12-2026, disetujui founder untuk build ini)
+- Sebelum deploy, build `M3-08-C-20261207-1519-v` diaudit:
+  - Source `cb5d046`, dirty: false.
+  - Sesudah build, commit `a44917c` hanya mengubah dokumen dan skrip E2E, bukan runtime. Karena itu build **tidak dibuat ulang**.
+  - Fingerprint dihitung ulang dan cocok. 44/44 CLEARED. 0 hash TimGM6mb. Keempat BGM sama dengan render GeneralUser GS yang disetujui. File audio di source masih identik dengan build.
+  - Lisensi GeneralUser GS v2.0 tidak mewajibkan atribusi. Kredit yang disarankan sudah ada di dokumen dan `version.json`, jadi tidak ada kewajiban lisensi yang tertunda.
+- Dry-run dengan parameter yang persis sama lolos. Lalu dijalankan:
+  `Deploy-Web.ps1 -SkipBuild -BuildPath Builds/Web/M3-08-C-20261207-1519-v -ArtworkApproved -AudioApproved eae4614a29703c48ab94f47d13b0a91841e559b6ccf8e8fe71ecda2cccbb5f24`
+
+| | |
+|---|---|
+| Deployment ID | `5bffdbaa-d32b-41e0-9fbc-3fff817219d3` (branch `preview`, commit `cb5d046`) |
+| URL | https://5bffdbaa.lifetopia-play.pages.dev (alias https://preview.lifetopia-play.pages.dev) |
+| `version.json` live | `M3-08-C-20261207-1519-v`, M3.8-C, commit `cb5d046`, dirty false, `local-art`, audio 44 file, fingerprint `eae4614a…5f24`, credits GeneralUser GS. Sama di URL deployment dan di alias |
+| Pemeriksaan otomatis script | `/` 200, empat file `Build/` 200 dengan Content-Type dan `Content-Encoding: br` yang benar, path yang tidak ada → 404 |
+| Smoke browser (Chromium, profil baru, 1280×720) | Load 6,2 s lewat jaringan. Sebelum input: 0 cue dan 0 sumber audio. Setelah klik pertama: BgmVillageDay dan AmbVillageDay. Jalan (StepGrass), cangkul (FarmTill), Maya (NpcTalk, UiDialogNext). Settings tampil 65/45/80, Mute on/off tersimpan dan nilai tidak berubah. **0 error** |
+| Production | Tetap `853aa120-590b-4905-bfd8-5e4ddd800ef3`, yaitu M3.7 `M3-07-20261203-2232` (commit `6ba57a5`), tanpa audio. Dicek oleh script **dan** lewat `version.json` di play.lifetopiaworld.io |
+
+Catatan: Wrangler memperingatkan "working directory has uncommitted changes" karena `Web.asset` lokal, yang memang sengaja tidak di-commit. Commit yang dicatat untuk deployment adalah source build (`cb5d046`, `--commit-dirty=false`), dan source build itu sendiri bersih.
+
+**Tes HP nyata: PENDING**, menunggu hasil dari founder.
+
+## 15. Final Founder Acceptance dan keputusan rilis (07-12-2026)
+**Final Founder Acceptance v0.3.8 (07-12-2026, founder-reported, di Cloudflare Preview `5bffdbaa`): 38/38 lulus**. Rinciannya: Desktop Core Gameplay 12/12, Desktop Visual & Audio 10/10, Real Mobile Android Chrome 14/14, Final Acceptance 2/2. Tidak ada catatan tambahan. Menurut founder tidak ada crash, bug atau lag yang mengganggu. Model HP dan waktu muat numerik **tidak dicatat**. **iOS Safari, Silent Mode (HP) dan Firefox belum diuji.** Keputusan founder: **GO for Production Release** untuk build yang sama persis dengan Preview.
+
+Android Chrome nyata: **lulus secara kualitatif** (14/14). Tidak ada angka FPS, memori, waktu muat atau model perangkat, karena founder tidak mencatatnya; laporan ini tidak mengarangnya.
+
+Audit rilis sebelum production:
+- File yang dilayani Preview identik byte-per-byte dengan build dan folder upload (11 file).
+- Schema 2, source `cb5d0466ceb26b71e79f985f089a08599ba0c34b`, dirty false, `sourceChangedDuringBuild` false. Commit ini ada di `origin/main`.
+- Fingerprint audio cocok. 44/44 CLEARED, 0 TimGM6mb.
+- `Build/` 16,18 MiB, di bawah batas 19 MiB.
+- Tidak ada bug P0. Item P1 yang masih terbuka di BACKLOG adalah peningkatan art, fitur dan tooling, bukan cacat yang memblokir rilis.
+
+Hasil production: `M3-08-production-release.md`.
