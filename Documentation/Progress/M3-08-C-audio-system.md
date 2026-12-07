@@ -1,4 +1,4 @@
-# M3.8-C Audio System — Laporan Implementasi (DITERIMA founder 07-12-2026, ditutup teknis)
+# M3.8-C Audio System — Laporan Implementasi (DITUTUP RESMI 07-12-2026, dirilis ke production)
 
 Tanggal: **7 Desember 2026**. Status: **diterima founder dalam tiga tahap (Audio Asset Acceptance v03 5/5, In-game Audio Acceptance 22/22, GeneralUser GS Audio Acceptance 4/4; founder-reported). BGM diganti render GeneralUser GS 2.0.3; 44/44 audio CLEARED. Commit + push dan verified build: §21. BELUM deploy.** Production tetap M3.7 (`853aa120`). Laporan dalam bahasa Indonesia; UI game bahasa Inggris.
 
@@ -371,3 +371,4 @@ Footstep yang benar-benar ada: rumput dan **jalan tanah memakai `sfx_step_grass`
 - **Tes:** EditMode 315/315. PlayMode 30/30 ×3. Guard 17/17. E2E browser lengkap pada build final, SAVE-4 dua arah, Edge smoke dan dry-run deploy, semuanya lulus (rinciannya di `M3-08-final-qa.md`). Firefox tidak diuji karena tidak terinstal.
 - **Status: M3.8-C DITUTUP secara teknis.** Deploy Preview menunggu persetujuan founder. Production M3.7 `853aa120` tidak berubah.
 - **Final Founder Acceptance v0.3.8 di Preview `5bffdbaa` (07-12-2026, founder-reported): 38/38 lulus**, termasuk audio desktop dan Android Chrome nyata. Keputusan: GO for Production Release (`M3-08-final-qa.md` §15).
+- **Ditutup resmi 07-12-2026:** dirilis ke production `655e0af6-78dd-4cc7-bcdc-7aba6ec97335` (v0.3.8). Laporan rilis: `M3-08-production-release.md`.

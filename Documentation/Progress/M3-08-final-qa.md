@@ -193,3 +193,6 @@ Audit rilis sebelum production:
 - Tidak ada bug P0. Item P1 yang masih terbuka di BACKLOG adalah peningkatan art, fitur dan tooling, bukan cacat yang memblokir rilis.
 
 Hasil production: `M3-08-production-release.md`.
+
+## 16. Hasil rilis
+Production `655e0af6-78dd-4cc7-bcdc-7aba6ec97335` (07-12-2026), identik dengan Preview `5bffdbaa`. Smoke production 0 error. Detail: `M3-08-production-release.md`.
