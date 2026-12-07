@@ -299,10 +299,18 @@ Setelah rollback: `.\Tools\Verify-WebBuild.ps1 -Url https://play.lifetopiaworld.
 - Sejak M3.8-A semua teks memakai TextMeshPro dengan atlas SDF statis di `Resources/LifetopiaFonts`; build Release dengan managed stripping High sudah diverifikasi (teks, hotbar, menu, market tampil, 0 error). Bila teks hilang di build Web, cek dulu `TMP Settings.asset` dan atlas font sebelum menambah `link.xml`.
 - Tes Unity tanpa Editor (hemat RAM): `Unity.exe -batchmode -projectPath <repo> -runTests -testPlatform EditMode|PlayMode -testResults <xml> -logFile <log>` (Editor harus tertutup, satu proses Unity).
 
+## 11e. Audio dan batas ukuran (sejak M3.8-C, 07-12-2026)
+- **Batas sementara `Build/` Local: 19 MiB** (keputusan founder 07-12-2026). Build acceptance M3.8-C: Local 16,35 MiB, Public 7,02 MiB. Skrip belum menegakkan batas ini; cek manual di output build/verify.
+- Build Local berisi audio asli (`Assets/_Lifetopia/Audio/`, cue set `Data/LocalAudio/`), juga di-exclude dari GitHub. Build Public tidak berisi audio (diam, tanpa error).
+- **`-ArtworkApproved` hanya mencakup artwork, bukan audio.** Sejak 07-12-2026 BGM aktif adalah render GeneralUser GS 2.0.3 (CLEARED; T-82 ditutup). Build Local beraudio butuh **dua** persetujuan terpisah: `-ArtworkApproved` dan `-AudioApproved <fingerprint>` (fingerprint ada di `version.json` → `audio.fingerprint` dan di output `Verify-WebBuild.ps1`). Build lama berisi BGM TimGM6mb (mis. `M3-8-C-20261207-0147`) tetap ditolak.
+- **Pengaman otomatis (07-12-2026).** `Build-Web.ps1` menulis `audio {present, files[path, sha256], fingerprint}` ke `version.json`. `Deploy-Web.ps1` (Preview dan Production, sebelum Wrangler) menolak build beraudio kecuali semua file berstatus `CLEARED` di `Tools/AudioLicenseRegister.json` **dan** `-AudioApproved <fingerprint>` sama dengan fingerprint build. `NOT_CLEARED` selalu ditolak, juga dengan persetujuan founder; persetujuan tidak pernah mengubah status lisensi (register hanya diubah lewat keputusan tercatat, commit terpisah). Build Local tanpa catatan audio yang dibuat sejak `AudioGuardSince` (06-12-2026 16:00 UTC) ditolak; build Public dan build lama tanpa audio (rollback M3.7/M3.6) tetap lolos. Tes: `.\Tools\Tests\Test-AudioDeployGuard.ps1 [-BuildPath <folder>]`; uji alur penuh dengan `-DryRun`.
+- Uji lokal: `python -I Tools/Web/serve_build.py Builds/Web/<Build> 8765`, klik sekali untuk menyalakan audio; `?audiodebug=1` mencatat setiap cue di console.
+
 ## 12. Catatan untuk Claude (sesi berikutnya)
 
 - Jangan menjalankan `Deploy-Web.ps1` tanpa `-DryRun` sebelum founder menyetujui deployment spesifik itu: target (preview/production), build, dan publikasi artwork.
 - Jangan menambahkan `-ArtworkApproved`, `-ConfirmProduction`, atau `-IgnoreLowMemory` atas inisiatif sendiri.
+- Sejak M3.8-C: `-ArtworkApproved` tidak mencakup audio; `-AudioApproved <fingerprint>` hanya dipakai bila founder menyetujui deployment build itu. Jangan mengubah status di `Tools/AudioLicenseRegister.json` tanpa bukti lisensi + keputusan tercatat.
 - Sebelum build: Editor harus tertutup (gunakan MCP hanya bila Editor memang terbuka untuk pekerjaan lain, lalu minta founder menutupnya), cek RAM, dan hanya satu build.
 - Jangan mengulang Web build tanpa alasan. Untuk uji deploy, gunakan build yang ada dengan `-SkipBuild`.
 - Jangan membuat project Pages baru, mengubah domain/DNS, atau menjalankan rollback tanpa persetujuan.

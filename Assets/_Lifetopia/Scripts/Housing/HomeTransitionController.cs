@@ -91,10 +91,14 @@ namespace Lifetopia.Housing
             if (gate != null) gate.Unblock(this);
         }
 
+        /// <summary>Raised when a door transition begins (true = entering). Cosmetic listeners only (M3.8-C door sound).</summary>
+        public event Action<bool> TransitionStarted;
+
         public bool RequestEnter()
         {
             if (!CanEnter || session == null || session.Service == null || player == null || worldCamera == null) return false;
             StartCoroutine(EnterRoutine());
+            TransitionStarted?.Invoke(true);
             return true;
         }
 
@@ -102,6 +106,7 @@ namespace Lifetopia.Housing
         {
             if (!CanExit) return false;
             StartCoroutine(ExitRoutine());
+            TransitionStarted?.Invoke(false);
             return true;
         }
 

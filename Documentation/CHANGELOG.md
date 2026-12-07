@@ -2,6 +2,19 @@
 
 Newest first. Versions follow `Tools/WebDeploy.config.psd1` (`GameVersion`). Details per milestone in `Progress/`.
 
+## 0.3.8 — M3.8-C Audio System (accepted by founder 2026-12-07: Audio Asset Acceptance v03 5/5, in-game Audio Acceptance 22/22, GeneralUser GS Audio Acceptance 4/4, founder-reported; no deployment; production stays M3.7)
+- Acceptance build `M3-8-C-20261207-0147` (Local, 16.35 MiB, dirty) and `M3-8-C-20261207-0139` (Public, 7.02 MiB). Local size accepted; temporary Local build limit 19 MiB.
+- BGM replaced by GeneralUser GS 2.0.3 renders of the same score (same names, lengths, loops, −18 LUFS); TimGM6mb renders retired (rights not confirmable). All 44 audio files CLEARED with documented evidence. Credit: "Instruments: GeneralUser GS by S. Christian Collins".
+- Deployment safety: `version.json` records the audio set (path + SHA-256 + fingerprint + credits); `Deploy-Web.ps1` refuses audio that is not CLEARED in `Tools/AudioLicenseRegister.json` and needs `-AudioApproved <fingerprint>` (Preview and production); `Tools/Tests/Test-AudioDeployGuard.ps1`.
+- SAVE-4: save written by M3.8-C opens in M3.7 and back without loss or double reward (`Tools/E2E/save4-*.js`).
+### Added
+- Audio system (`Scripts/Audio/`): AudioManager with mixer groups Master/Music/Ambience/SFX, context music (Home > Night > Beach > Village, 2 s crossfade, no restart on menus), ambience layers, fixed SFX pool, footsteps per surface (grass/dirt, sand, wood), cues for farming (contact frames), fishing (reel loop stops on every exit), market, housing, NPC dialogue, quest, new day and UI.
+- Audio starts after the first input; pauses while the tab is hidden or unfocused.
+- Game Menu → Settings: Music, Ambience, Sound Effects sliders, Mute All, Reset to Default, Back (defaults 65/45/80 %, saved in `lifetopia.settings.audio`, kept by New Game, not part of the save schema).
+- Public build: same system without audio clips (silent, no errors).
+### Tests
+- EditMode 315 (36 new), PlayMode 30 (13 new); browser E2E `Tools/E2E/m38c-*.js`.
+
 ## 0.3.8 — M3.8-B Character & Gameplay Animation (closed 2026-12-06; accepted by founder 42/42: initial 28/28 on Preview `a645ae89` + direction revision 14/14 on Preview `531f36c5`, founder-reported; Preview only, production stays M3.7 until all of M3.8 is done)
 - Verified build `M3-08-B-20261206-2211-v` from `81bee7d` (dirty false) on Preview `0508ace8`; Public `M3-08-B-public-20261206-2209-v` (6,82 MiB). M3.8-C audio readiness written (no implementation).
 ### Revision (2026-12-06)

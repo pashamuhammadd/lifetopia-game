@@ -426,6 +426,7 @@ MonoBehaviour:
   save: {fileID: 2127596773}
   gate: {fileID: 2127596764}
   input: {fileID: 7609958809087740785}
+  audioManager: {fileID: 526242064}
   buttonPosition: {x: -446, y: -20}
   buttonSize: {x: 96, y: 64}
   sortingOrder: 12
@@ -1779,6 +1780,222 @@ Transform:
   - {fileID: 1962032049}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &526242063
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 526242065}
+  - component: {fileID: 526242064}
+  - component: {fileID: 526242069}
+  - component: {fileID: 526242068}
+  - component: {fileID: 526242067}
+  - component: {fileID: 526242066}
+  m_Layer: 0
+  m_Name: Audio
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &526242064
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 526242063}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 07adb050749eb6c42bae821480a8f447, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Lifetopia.Runtime::Lifetopia.Audio.AudioManager
+  cueSet: {fileID: 0}
+  mixer: {fileID: 24100000, guid: 1fc25f6c3ffad064a8393d9e6863fd2b, type: 2}
+  music: {fileID: 555836585}
+  ambience: {fileID: 1570615905}
+  sfx: {fileID: 902041310}
+  unlockFadeSeconds: 1
+  minCooldown: 0.05
+  saveDelaySeconds: 0.5
+  logCues: 0
+--- !u!4 &526242065
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 526242063}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 555836584}
+  - {fileID: 1570615904}
+  - {fileID: 902041311}
+  m_Father: {fileID: 2127596766}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &526242066
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 526242063}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 30aa4c09ff20c2646953744ef0e105d5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Lifetopia.Runtime::Lifetopia.Audio.FootstepPlayer
+  audioManager: {fileID: 526242064}
+  view: {fileID: 0}
+  feet: {fileID: 7609958809087740787}
+  zones: {fileID: 526242069}
+  home: {fileID: 387207934}
+  indoorSurface: 3
+  volumeVariation: 0.05
+--- !u!114 &526242067
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 526242063}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cce10d0ef89dbda46bbb63786a7426ac, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Lifetopia.Runtime::Lifetopia.Audio.AudioContextDirector
+  audioManager: {fileID: 526242064}
+  player: {fileID: 7609958809087740787}
+  zones: {fileID: 526242069}
+  home: {fileID: 387207934}
+  clock: {fileID: 2127596769}
+  sampleSeconds: 0.25
+  enterSeconds: 0.75
+  exitSeconds: 1.5
+  exitMargin: 1.25
+--- !u!114 &526242068
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 526242063}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 72af2b96ef3e6384c84fb3c0b3d13ab3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Lifetopia.Runtime::Lifetopia.Audio.GameAudioEvents
+  audioManager: {fileID: 526242064}
+  farm: {fileID: 849744766}
+  actionAnimator: {fileID: 0}
+  fishing: {fileID: 1176008155}
+  market: {fileID: 2069424131}
+  home: {fileID: 387207934}
+  inventory: {fileID: 1743803443}
+  profile: {fileID: 2127596767}
+  dialogue: {fileID: 1529435703}
+  quest: {fileID: 2127596774}
+  clock: {fileID: 2127596769}
+  menu: {fileID: 79576055}
+  startupGraceSeconds: 0.6
+  rewardDelaySeconds: 1.1
+  playDayStart: 1
+  speakerPitches:
+  - speaker: Rio
+    pitch: 1
+  - speaker: Maya
+    pitch: 1.1
+  - speaker: Kai
+    pitch: 0.95
+--- !u!114 &526242069
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 526242063}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 39c8a224a8fee4949b43dacdf9f93ca1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Lifetopia.Runtime::Lifetopia.Audio.AudioZoneMap
+  zones:
+  - name: Beach (sand strip + shore)
+    area:
+      serializedVersion: 2
+      x: -16
+      y: -15
+      width: 32
+      height: 8
+    surface: 2
+    beach: 1
+    priority: 1
+  - name: Dock
+    area:
+      serializedVersion: 2
+      x: -1
+      y: -12
+      width: 2
+      height: 3
+    surface: 3
+    beach: 1
+    priority: 2
+  pathTiles: {fileID: 2124967150}
+  pathSurface: 1
+  defaultSurface: 0
+--- !u!1 &555836583
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 555836584}
+  - component: {fileID: 555836585}
+  m_Layer: 0
+  m_Name: Music
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &555836584
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 555836583}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 526242065}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &555836585
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 555836583}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0b35d3520681f774eb3bc0816bd05b27, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Lifetopia.Runtime::Lifetopia.Audio.MusicPlayer
+  output: {fileID: -5811742020602591892, guid: 1fc25f6c3ffad064a8393d9e6863fd2b, type: 2}
+  crossfadeSeconds: 2
 --- !u!1 &572375013
 GameObject:
   m_ObjectHideFlags: 0
@@ -11471,6 +11688,52 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: -28, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!1 &902041309
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 902041311}
+  - component: {fileID: 902041310}
+  m_Layer: 0
+  m_Name: Sfx
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &902041310
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 902041309}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 51c1b2037e74abf4e9ad92b382affdde, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Lifetopia.Runtime::Lifetopia.Audio.SfxPool
+  output: {fileID: -7862250303232360661, guid: 1fc25f6c3ffad064a8393d9e6863fd2b, type: 2}
+  poolSize: 8
+--- !u!4 &902041311
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 902041309}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 526242065}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &957303325
 GameObject:
   m_ObjectHideFlags: 0
@@ -13464,6 +13727,9 @@ MonoBehaviour:
   bodyLabel: {fileID: 729172037}
   continueHint: {fileID: 1108126856}
   advanceButton: {fileID: 1791647468}
+  portraitImage: {fileID: 0}
+  shiftWithPortrait: []
+  portraitInset: 184
   input: {fileID: 7609958809087740785}
   gate: {fileID: 2127596764}
   continueText: Press E or tap to continue
@@ -13685,6 +13951,52 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 4374155391644158036, guid: b8bbc25478db22642935e99961612b45, type: 3}
   m_PrefabInstance: {fileID: 1551469061}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1570615903
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1570615904}
+  - component: {fileID: 1570615905}
+  m_Layer: 0
+  m_Name: Ambience
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1570615904
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1570615903}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 526242065}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1570615905
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1570615903}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9fd29858583daaf40a6047d7a60cbd32, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Lifetopia.Runtime::Lifetopia.Audio.AmbiencePlayer
+  output: {fileID: -5978396276425259167, guid: 1fc25f6c3ffad064a8393d9e6863fd2b, type: 2}
+  crossfadeSeconds: 1.5
 --- !u!114 &1583372764
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -16281,6 +16593,17 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 3792340132181012940, guid: b2da894d74730ab46947540ed286e025, type: 3}
   m_PrefabInstance: {fileID: 1743803439}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1743803443 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 2002141288150525772, guid: b2da894d74730ab46947540ed286e025, type: 3}
+  m_PrefabInstance: {fileID: 1743803439}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ba4ccf1b9a453424a91cc829bf9b32c6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Lifetopia.Runtime::Lifetopia.UI.InventoryPanelUI
 --- !u!1 &1771451309
 GameObject:
   m_ObjectHideFlags: 0
@@ -20226,7 +20549,8 @@ Transform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 526242065}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &2127596767

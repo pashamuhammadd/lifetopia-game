@@ -13,7 +13,10 @@
   - Default branch is 'preview'. Production ('main') only with -Production, only with -SkipBuild,
     and only after typing the project name (or -ConfirmProduction lifetopia-play).
   - Builds containing local artwork (or of unknown content) need -ArtworkApproved: preview URLs
-    are public; noindex is not access control.
+    are public; noindex is not access control. -ArtworkApproved covers artwork only, never audio.
+  - Audio guard (Preview and Production): a build with audio is refused unless every audio file is
+    CLEARED in Tools/AudioLicenseRegister.json AND -AudioApproved equals the build's audio fingerprint.
+    NOT CLEARED audio is always refused; an approval never changes licence status.
   - Stops when the build, verification, Wrangler login, project or branch checks fail.
   - Uploads only an allow-listed staging copy: index.html, Build/*, TemplateData/*, version.json,
     favicon, 404.html and a generated _headers. Never source, art masters, logs or secrets.
@@ -28,6 +31,9 @@ param(
     [switch]$Production,
     [string]$Branch,
     [switch]$ArtworkApproved,
+    # Founder approval to publish the build's exact audio set (its version.json audio fingerprint).
+    # Only accepted when every audio file is CLEARED in Tools/AudioLicenseRegister.json.
+    [string]$AudioApproved,
     [switch]$AllowPlaceholderProduction,
     [string]$ConfirmProduction,
     [switch]$DryRun,
@@ -101,6 +107,15 @@ if ($content -ne 'public-placeholder') {
     }
     Write-LtOk 'Content: public placeholder build'
 }
+
+# 3b. Audio licence + approval (bound to the build's audio fingerprint)
+$audio = Test-LtAudioDistribution -Version $layout.Version -Register (Get-LtAudioLicenseRegister) -ApprovedFingerprint $AudioApproved
+if (-not $audio.Allowed) {
+    foreach ($n in @($audio.NotCleared | Select-Object -First 10)) { Write-LtErr "NOT CLEARED: $n" }
+    foreach ($n in @($audio.Unknown | Select-Object -First 10)) { Write-LtErr "Not in licence register: $n" }
+    Stop-Deploy $audio.Reason
+}
+Write-LtOk "Audio: $($audio.Reason)"
 
 # 4. Wrangler, login, project, production branch
 Write-LtStep 'Checking Wrangler and Cloudflare Pages project'

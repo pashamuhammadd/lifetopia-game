@@ -8,6 +8,9 @@ using UnityEngine.InputSystem;
 
 namespace Lifetopia.Housing
 {
+    /// <summary>Outcome of a decorating command, for feedback sounds only.</summary>
+    public enum DecorFeedback { Placed, Moved, Rotated, Stored, Refused }
+
     /// <summary>
     /// Decorating Mode in the house. Opening it blocks movement/world interaction and PAUSES game time
     /// (like the bag and the market), hides the hotbar, Bag button and touch stick, shows the grid and the
@@ -56,6 +59,8 @@ namespace Lifetopia.Housing
         public bool IsOpen { get; private set; }
         public DecorateSession Session => _session;
         public event Action<bool> OpenChanged;
+        /// <summary>Result of a decorating command (M3.8-C sounds). Raised after the layout changed (or was refused).</summary>
+        public event Action<DecorFeedback> Feedback;
 
         public bool CanOpen => _ctx != null && !IsOpen && (_ctx.Gate == null || !_ctx.Gate.IsBlocked);
 
@@ -177,7 +182,12 @@ namespace Lifetopia.Housing
         {
             if (!IsOpen) return;
             _message = "";
-            if (!_session.Rotate()) SetMessage(HousingText.Describe(PlacementResult.UnsupportedOrientation), true);
+            if (!_session.Rotate())
+            {
+                SetMessage(HousingText.Describe(PlacementResult.UnsupportedOrientation), true);
+                Feedback?.Invoke(DecorFeedback.Refused);
+            }
+            else Feedback?.Invoke(DecorFeedback.Rotated);
         }
 
         public void OnStore()
@@ -187,6 +197,7 @@ namespace Lifetopia.Housing
             PlacementResult r = _session.StoreSelected();
             if (r == PlacementResult.Ok) SetMessage(HousingText.Stored(Name(def)), false);
             else SetMessage(HousingText.Describe(r), true);
+            Feedback?.Invoke(r == PlacementResult.Ok ? DecorFeedback.Stored : DecorFeedback.Refused);
         }
 
         public void OnCancel()
@@ -205,6 +216,7 @@ namespace Lifetopia.Housing
             PlacementResult r = _session.Confirm();
             if (r == PlacementResult.Ok) SetMessage(placing ? HousingText.Placed(Name(def)) : HousingText.Moved(Name(def)), false);
             else SetMessage(HousingText.Describe(r), true);
+            Feedback?.Invoke(r == PlacementResult.Ok ? (placing ? DecorFeedback.Placed : DecorFeedback.Moved) : DecorFeedback.Refused);
         }
 
         /// <summary>Tap/click on the floor at a screen position.</summary>

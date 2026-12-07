@@ -38,4 +38,12 @@
     # Cloudflare Pages Free limits: 25 MiB per file, 20,000 files per deployment.
     MaxFileBytes     = 26214400
     MaxFileCount     = 20000
+
+    # Audio distribution guard (M3.8-C). Local builds record every audio file (path + SHA-256) in version.json.
+    # Deploy-Web.ps1 uploads audio only when every file is CLEARED in the licence register AND the founder
+    # approved that exact audio fingerprint (-AudioApproved). The scripts never write the register.
+    AudioSourceRoot      = 'Assets/_Lifetopia/Audio'
+    AudioLicenseRegister = 'Tools/AudioLicenseRegister.json'
+    # Builds without an audio record made on/after this time may contain audio and are refused.
+    AudioGuardSince      = '2026-12-06T16:00:00Z'
 }

@@ -4,6 +4,23 @@ Status: **readiness saja** (06-12-2026, ditulis saat penutupan M3.8-B). Belum ad
 Implementasi menunggu **dua hal**: (1) Audio Asset Pack 01 diterima, dan (2) instruksi founder untuk mulai M3.8-C.
 Dasar teknis: Unity 6000.3 manual "Audio in Web" (docs.unity3d.com/6000.3/Documentation/Manual/webgl-audio.html), diperiksa 06-12-2026, dan audit kode di commit `81bee7d`.
 
+## Keputusan founder untuk persiapan M3.8-C (disetujui 06-12-2026)
+
+| # | Keputusan | Akibatnya pada rencana |
+|---|---|---|
+| 1 | **Hormati Silent Mode iPhone** sejauh didukung Unity Web dan browser | SFX dan UI memakai `DecompressOnLoad`, jadi diam saat Silent Mode. BGM dan ambience: lihat §6 (perlu diukur di iPhone sungguhan). |
+| 2 | **BGM khusus pantai + ambience ombak** | `bgm_beach_day` + `amb_beach_waves` diputar di zona pantai/dermaga (trigger zona baru, §3–§4). |
+| 3 | **Langkah kaki diimplementasikan di M3.8-C** | Footstep bukan opsional lagi (§5, §12). |
+| 4 | **Footstep menyesuaikan permukaan** rumput, tanah, pasir, kayu, jika bisa tanpa perubahan besar | 4 permukaan × 3 variasi. Cara mendeteksi permukaan ada di §8. |
+| 5 | **Crossfade lembut** antar-BGM dan antar-ambience | Crossfade BGM 2 s, ambience 1,5 s (§3, §8). |
+| 6 | **Target total audio terkompresi di Web Build ≈ 4,3 MiB** | Batas di §7 tetap; diukur setelah import. |
+| 7 | **Preferensi audio terpisah** di `lifetopia.settings.audio` | §11. Save schema gameplay tidak berubah. |
+| 8 | **New Game tidak menghapus preferensi audio** | §11 dan tes di §14. |
+| 9 | **Aset Batch P UI Asset Pack 02 untuk Settings** | §10 dan §13. |
+| 10 | **Audio original hanya disimpan lokal**, boleh masuk Web Build, **tidak** ke GitHub | §7. `.git/info/exclude` diperluas ke folder audio saat implementasi. Build Public tanpa audio dan tanpa error. |
+
+Implementasi, build, dan deploy **belum** dimulai. M3.8-C dimulai setelah Audio Asset Pack 01 dan master prompt dari ChatGPT diterima, dan founder memberi instruksi.
+
 ---
 
 ## 1. Arsitektur audio saat ini
@@ -44,7 +61,7 @@ Audio cukup **berlangganan event yang sudah ada**. Ekonomi, quest, dan save tida
 | Quest & reward | `QuestProgress.Changed` (langkah maju), `QuestProgress.Completed`, `QuestHost.RewardPaid(coins)` | `sfx_quest_step`, `sfx_quest_complete`, `sfx_reward` |
 | Waktu | `GameClock.PeriodChanged(TimeOfDayPeriod)`: Morning/Daytime/Sunset/**Night**; `GameClock.DayChanged` | Ganti BGM siang ↔ malam (crossfade), `sfx_day_start` (opsional) |
 | Pause | `TimePauseState.PausedChanged`, `GameplayInputGate.BlockedChanged` | Volume BGM turun sedikit saat menu terbuka (lewat script, karena efek duck mixer tidak ada di Web) |
-| Gerak | **Belum ada event.** Langkah kaki perlu hook baru, misalnya dari frame jalan `SpriteCharacterView`. | `sfx_step_grass`, `sfx_step_sand`, `sfx_step_wood` (opsional, lihat §5) |
+| Gerak | **Belum ada event.** Langkah kaki perlu hook kecil baru di frame jalan `SpriteCharacterView` (frame kaki menapak), tanpa mengubah gerak. | `sfx_step_{grass,dirt,sand,wood}_{a,b,c}` (disetujui, lihat §5 dan §8) |
 | Area pantai | **Belum ada pemicu zona.** Perlu trigger collider sederhana di area pantai/dermaga (data scene, bukan logika gameplay). | Ganti BGM ke beach dan ambience ke ombak |
 
 `SaveGameHost.Saved` **tidak** diberi bunyi, karena auto-save sering terjadi dan tidak terlihat oleh pemain.
@@ -61,7 +78,8 @@ Semua BGM berupa loop yang bersambung mulus (seamless).
 | Malam | `bgm_night` | `PeriodChanged(Night)` di luar rumah | Tenang, kalimba atau piano, tempo lambat |
 
 Aturan pergantian:
-- Crossfade 1,5–2 detik.
+- Crossfade lembut 2 detik untuk BGM dan 1,5 detik untuk ambience (keputusan founder #5), dengan kurva equal-power supaya volume tidak turun di tengah.
+- Pantai/dermaga memakai `bgm_beach_day` + `amb_beach_waves` (keputusan founder #2).
 - Masuk/keluar rumah → `bgm_home` / BGM luar.
 - Saat Night, malam lebih diutamakan daripada pantai. Pantai malam memakai `bgm_night` ditambah ambience ombak.
 - Panel Market dan Dialog tidak mengganti BGM.
@@ -86,9 +104,10 @@ Aturan pergantian:
 | UI | `sfx_ui_click`, `sfx_ui_select`, `sfx_ui_open`, `sfx_ui_close`, `sfx_ui_pickup`, `sfx_ui_drop`, `sfx_ui_error`, `sfx_ui_toggle`, `sfx_ui_dialog_next` |
 | NPC | `sfx_npc_talk` (blip, dapat di-pitch per NPC: Rio 1,0, Maya 1,1, Kai 0,95, cukup satu file) |
 | Quest/reward | `sfx_quest_step`, `sfx_quest_complete`, `sfx_reward` |
-| Opsional (boleh ditunda) | `sfx_step_grass`, `sfx_step_sand`, `sfx_step_wood`, `sfx_day_start` |
+| Langkah kaki (disetujui) | `sfx_step_grass_{a,b,c}`, `sfx_step_dirt_{a,b,c}`, `sfx_step_sand_{a,b,c}`, `sfx_step_wood_{a,b,c}`: 3 variasi per permukaan supaya tidak terdengar berulang (plus variasi pitch/volume kecil ±5 %) |
+| Opsional | `sfx_day_start` |
 
-Totalnya 4 BGM + 4 ambience + 32 SFX inti (+4 opsional) = **40 file inti**, ditambah 4 file opsional.
+Totalnya 4 BGM + 4 ambience + 23 SFX gameplay + 12 langkah kaki + 9 UI = **52 file inti**, ditambah 1 file opsional.
 
 ## 6. Spesifikasi teknis file dan import
 
@@ -111,7 +130,13 @@ Ketentuan umum:
   - aset runtime nanti di `Assets/_Lifetopia/Audio/{BGM,Ambience,SFX,UI}`;
   - definisi klip dan volume di ScriptableObject `AudioCueSet` (data authored, bukan save).
 
-**Konsekuensi iOS Silent Mode:** SFX `DecompressOnLoad` tidak terdengar saat Silent Mode aktif, sedangkan BGM tetap terdengar. Ini sesuai perilaku umum game di HP. Jika founder ingin SFX juga terdengar, ubah ke `CompressedInMemory`, dengan konsekuensi latensi sedikit lebih tinggi. Perlu keputusan founder, dan harus diuji di iPhone sungguhan.
+**iOS Silent Mode: keputusan founder #1, "hormati sejauh didukung":**
+- **SFX, UI, dan langkah kaki:** `DecompressOnLoad`. Klip ini diam saat Silent Mode aktif (perilaku WebKit yang didokumentasikan Unity). Ukurannya kecil, jadi aman untuk memori.
+- **BGM dan ambience:** dengan `CompressedInMemory`, klip **tetap terdengar** saat Silent Mode, dan Unity Web tidak bisa membaca posisi saklar Silent. Agar ikut diam, BGM dan ambience juga harus `DecompressOnLoad`. Konsekuensinya, browser menyimpan audio sebagai PCM float: ±30 MiB RAM per track stereo 90 s.
+  - **Rencana:** hanya track yang sedang aktif yang dimuat (`Preload Audio Data` off, `LoadAudioData` / `UnloadAudioData` saat berganti konteks). Itu berarti maksimal 2 BGM selama crossfade + 2 ambience ≈ ±80–100 MiB.
+  - Pemakaian memori ini **harus diukur di iPhone dan Android sungguhan** sebelum dipakai.
+  - Jika memori terlalu besar atau ada jeda saat ganti track, BGM dan ambience tetap `CompressedInMemory`, sehingga terdengar meskipun Silent Mode aktif. Pemain tetap bisa memakai **Mute All** di Settings. Hasil pengukuran dilaporkan ke founder sebelum dikunci.
+- Ukuran **download** tidak berubah oleh pilihan ini (tetap AAC terkompresi di build). Yang berubah hanya RAM saat berjalan.
 
 ## 7. Batas ukuran Audio Asset Pack
 
@@ -121,7 +146,7 @@ Saat ini `Build/` Local berukuran 9,81 MiB dan Public 6,82 MiB. AAC hampir tidak
 |---|---|
 | 4 BGM | ≤ 3,0 MiB total (±0,75 MiB per track; pada ±64–80 kbps stereo cukup untuk ±75–90 s) |
 | Ambience | ≤ 0,8 MiB total |
-| SFX + UI | ≤ 0,5 MiB total |
+| SFX + UI + langkah kaki | ≤ 0,5 MiB total (12 langkah kaki pendek mono ≈ ±0,05 MiB) |
 | **Total audio** | **≤ 4,3 MiB**. Target Local `Build/` tetap ≤ ±14,5 MiB. |
 
 Ukuran **file sumber** pack (WAV) yang dikirim: sebaiknya ≤ 150 MB.
@@ -157,6 +182,12 @@ Semua class di namespace `Lifetopia.Audio`, dengan komposisi dan tanpa singleton
   - cooldown per cue (mis. 50 ms) mencegah bunyi tumpuk saat tombol di-spam.
 - **`GameAudioEvents`**: adaptor kecil yang berlangganan event §2 lalu memanggil `SfxPool` atau `MusicPlayer`. Ia unsubscribe di `OnDisable`. Logika gameplay tidak berubah.
 - **Konteks musik** ditentukan dari state yang sudah ada: `InsideChanged`, `PeriodChanged`, dan zona pantai (trigger baru). Aturannya ada di §3.
+- **`FootstepPlayer`** (keputusan founder #3 dan #4):
+  - Memutar langkah pada frame kaki menapak dari animasi jalan. Variasi a/b/c bergiliran tanpa mengulang file yang sama dua kali berturut-turut.
+  - Permukaan dicari dengan cara yang **tidak mengubah gameplay**:
+    1. Jika tanah dilukis dengan Tilemap, tile di posisi kaki dipetakan ke permukaan oleh ScriptableObject `SurfaceMap` (tile → grass/dirt/sand/wood).
+    2. Jika tidak, gunakan trigger collider kecil per area: dermaga = wood, pantai = sand (dipakai bersama zona BGM pantai), jalan setapak = dirt. Default = grass.
+  - Struktur peta dicek di awal M3.8-C. Jika salah satu permukaan memerlukan perubahan besar pada scene, permukaan itu memakai suara default dan dilaporkan ke founder.
 - **Pause tab**: Web Unity berhenti saat tab tersembunyi (`runInBackground` 0), jadi tidak perlu kode tambahan. Saat kembali, BGM diputar lagi.
 
 ## 9. Batasan autoplay browser
@@ -214,7 +245,10 @@ Struktur pack (zip): `lifetopia-audio-assets-01/{BGM,Ambience,SFX,UI}/`, ditamba
 Semua file `.wav`.
 
 **UI (9):** `sfx_ui_click_v01`, `sfx_ui_select_v01`, `sfx_ui_open_v01`, `sfx_ui_close_v01`, `sfx_ui_pickup_v01`, `sfx_ui_drop_v01`, `sfx_ui_error_v01`, `sfx_ui_toggle_v01`, `sfx_ui_dialog_next_v01` (semua `.wav`).
-**Opsional (4):** `sfx_step_grass_v01`, `sfx_step_sand_v01`, `sfx_step_wood_v01`, `sfx_day_start_v01`.
+**Langkah kaki (12, wajib):** `sfx_step_grass_a_v01`, `sfx_step_grass_b_v01`, `sfx_step_grass_c_v01`, `sfx_step_dirt_a_v01`, `sfx_step_dirt_b_v01`, `sfx_step_dirt_c_v01`, `sfx_step_sand_a_v01`, `sfx_step_sand_b_v01`, `sfx_step_sand_c_v01`, `sfx_step_wood_a_v01`, `sfx_step_wood_b_v01`, `sfx_step_wood_c_v01` (semua `.wav`, mono).
+**Opsional (1):** `sfx_day_start_v01`.
+
+Total: **52 file inti + 1 opsional**.
 
 **Catatan penting tentang ChatGPT:** ChatGPT dapat membuat atau mengarahkan pembuatan audio hanya jika fitur/alat audio tersedia di akun founder. Jika tidak tersedia, prompt di bawah dapat dipakai di generator musik/SFX AI yang hak komersialnya jelas, atau diberikan ke komposer. Setiap file wajib dicatat asal dan hak pakainya di `LICENSE-SOURCE.txt`. Audio tanpa hak jelas tidak akan diimpor.
 
@@ -263,6 +297,19 @@ Deliver each as a separate mono WAV, 44.1 kHz, 16-bit, no silence before the sou
 - UI: sfx_ui_click_v01, sfx_ui_select_v01, sfx_ui_open_v01, sfx_ui_close_v01, sfx_ui_pickup_v01, sfx_ui_drop_v01, sfx_ui_toggle_v01, sfx_ui_dialog_next_v01 (soft wooden/bubbly UI ticks, 0.05-0.3 s) and sfx_ui_error_v01 (gentle low "bonk", not alarming, 0.3 s)
 ```
 
+**Prompt langkah kaki:**
+
+```
+Create original, soft footstep sounds for a small cute chibi character in a cozy tropical island game (light steps, barefoot/sandals feel, not heavy boots).
+Four surfaces, three slightly different variations each (a, b, c), so repeated walking does not sound mechanical:
+- sfx_step_grass_a_v01 / _b_v01 / _c_v01: soft step on short grass
+- sfx_step_dirt_a_v01 / _b_v01 / _c_v01: step on packed dirt path
+- sfx_step_sand_a_v01 / _b_v01 / _c_v01: step on soft beach sand
+- sfx_step_wood_a_v01 / _b_v01 / _c_v01: step on a wooden dock plank, light hollow tap
+Each 0.12-0.25 s, a single step, no silence before the sound, short natural tail, consistent loudness across all 12 files (about -20 LUFS, peak at or below -1 dBFS).
+Deliver each as a separate mono WAV, 44.1 kHz, 16-bit.
+```
+
 ## 13. Aset UI Pack 02 Batch P untuk Settings
 
 Sudah ada di paket UI Asset Pack 02 (lokal, di luar repo), dengan SHA-256 di `asset-manifest.json` paket tersebut. Usage resminya: "reserved M3.8-C".
@@ -287,6 +334,8 @@ Import mengikuti aturan art (Local only, PNG tidak ke GitHub). Fallback Public m
 - `AudioCueSet`: semua cue terisi di build Local. Cue kosong di Public tidak error.
 - Pemetaan event → cue: `FarmAction` / `FishingState` / `TradeRecord` / `RewardPaid` → cue yang benar.
 - Cooldown anti-spam: 5 pemicu dalam 50 ms → 1 bunyi.
+- `SurfaceMap`: tile/zona → grass, dirt, sand, wood; posisi tanpa data → grass. Footstep tidak mengulang variasi yang sama dua kali berturut-turut.
+- Preferensi audio: Delete & Restart (New Game) tidak menyentuh key `lifetopia.settings.audio`.
 
 **PlayMode (batchmode):**
 - `SfxPool` tidak membuat `AudioSource` baru setelah warm-up (jumlah tetap 8), dan tidak ada alokasi per bunyi.
@@ -300,15 +349,16 @@ Import mengikuti aturan art (Local only, PNG tidak ke GitHub). Fallback Public m
 - Mute → reload → tetap mute.
 - Keyboard dan touch di panel Settings berfungsi pada 1280×720 dan 667×375 tanpa terpotong.
 - Regresi: farming/fishing/market/save-compat/New Game/perf tetap lulus. Ukuran `Build/` dicek terhadap §7.
+- Footstep: berjalan di rumput, jalan tanah, pantai, dan dermaga memicu cue permukaan yang benar (dibaca dari log debug di build lokal, bukan dari speaker).
 - **Tidak bisa dibuktikan otomatis:** suara benar-benar keluar dari speaker, kualitas mix, dan iOS Silent Mode. Bagian ini masuk checklist uji founder di perangkat nyata.
+- Checklist perangkat nyata: iPhone Silent Mode on/off (SFX diam; status BGM sesuai hasil pengukuran §6), RAM di iPhone/Android, crossfade terdengar halus, langkah kaki tidak terlalu keras.
 
 ---
 
 ## Yang dibutuhkan dari founder sebelum M3.8-C dimulai
 
-1. **Audio Asset Pack 01** sesuai §12, berisi 40 file inti WAV + `audio-manifest.json` + `LICENSE-SOURCE.txt`.
-2. Keputusan:
-   - SFX di iOS Silent Mode (§6);
-   - zona pantai memakai BGM sendiri atau ambience saja;
-   - langkah kaki ditunda atau tidak.
+1. **Audio Asset Pack 01** sesuai §12, berisi 52 file inti WAV (+1 opsional) + `audio-manifest.json` + `LICENSE-SOURCE.txt`.
+2. Master prompt produksi dari ChatGPT.
 3. Instruksi eksplisit untuk mulai implementasi M3.8-C.
+
+Keputusan Silent Mode, BGM pantai, langkah kaki, crossfade, batas ukuran, penyimpanan preferensi, Batch P, dan lokasi penyimpanan audio **sudah disetujui** (lihat bagian keputusan founder di atas).

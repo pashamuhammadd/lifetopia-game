@@ -1,7 +1,9 @@
 {
     "name": "Lifetopia.Editor",
     "rootNamespace": "Lifetopia.EditorTools",
-    "references": [],
+    "references": [
+        "Lifetopia.Runtime"
+    ],
     "includePlatforms": [
         "Editor"
     ],

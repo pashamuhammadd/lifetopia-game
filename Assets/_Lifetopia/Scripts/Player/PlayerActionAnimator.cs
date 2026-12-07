@@ -39,6 +39,13 @@ namespace Lifetopia.Player
         private VfxKind _contactKind;
         private bool _subscribed;
         private bool _starting;
+        private FarmAction? _pendingFarm;
+
+        /// <summary>
+        /// M3.8-C (sound sync): raised exactly once per successful farm action, at the pose's contact frame; at once when
+        /// there is no pose art; or when the pose ends before its contact frame. Cosmetic listeners only.
+        /// </summary>
+        public event System.Action<FarmAction> FarmContact;
 
         public CharacterAction Current => _current;
         public CharacterActionSet Actions => actions;
@@ -132,22 +139,35 @@ namespace Lifetopia.Player
 
         private void OnFarmAction(FarmAction action, int plotIndex)
         {
-            if (fishing != null && fishing.IsFishing) return; // never override a fishing pose
+            DeliverFarmContact(); // a previous action whose contact never came
+            _pendingFarm = action;
+            if (fishing != null && fishing.IsFishing) { DeliverFarmContact(); return; } // never override a fishing pose
             CharacterAction pose = ForFarm(action);
-            if (pose == CharacterAction.None) return;
+            if (pose == CharacterAction.None) { DeliverFarmContact(); return; }
             Vector3? plot = farm != null ? farm.PlotPosition(plotIndex) : null;
             // Face the plot actually worked (revision 1): pose and the idle after it look at the plot.
             FacingDirection dir = plot.HasValue
                 ? DirectionToTarget(transform.position, plot.Value, Facing, faceDeadZone)
                 : Facing;
             if (facing != null) facing.Face(dir);
-            if (!Play(pose, dir, holdLast: false, interruptible: true, fpsOverride: 0f, plot, VfxForFarm(action))
-                && plot.HasValue && vfx != null)
-                vfx.Play(VfxForFarm(action), plot.Value); // no pose art: effect at once
+            if (!Play(pose, dir, holdLast: false, interruptible: true, fpsOverride: 0f, plot, VfxForFarm(action)))
+            {
+                if (plot.HasValue && vfx != null) vfx.Play(VfxForFarm(action), plot.Value); // no pose art: effect at once
+                DeliverFarmContact();
+            }
+        }
+
+        private void DeliverFarmContact()
+        {
+            if (!_pendingFarm.HasValue) return;
+            FarmAction a = _pendingFarm.Value;
+            _pendingFarm = null;
+            FarmContact?.Invoke(a);
         }
 
         private void OnFishingState(FishingState state)
         {
+            DeliverFarmContact();
             CharacterAction pose = ForFishing(state);
             if (pose == CharacterAction.None) { Stop(); return; }
             // Face the bobber (revision 2): uses that direction's frames when the set has them, else Down.
@@ -217,12 +237,15 @@ namespace Lifetopia.Player
         {
             if (_contactAt.HasValue && vfx != null) vfx.Play(_contactKind, _contactAt.Value);
             _contactAt = null;
+            DeliverFarmContact();
         }
 
         private void OnEnded()
         {
             // PlayAction for a new pose ends the old one first: keep the new pose's state.
-            if (!_starting) Clear();
+            if (_starting) return;
+            Clear();
+            DeliverFarmContact(); // pose interrupted (walking) before its contact frame
         }
 
         /// <summary>Rod tip of the shown fishing frame (offset from the feet), or null to use the view default.</summary>

@@ -310,6 +310,10 @@ function Test-LtWebBuild {
                 if (-not ($v.PSObject.Properties.Name -contains $k)) { [void]$errors.Add("version.json is missing '$k'") }
             }
             $L.Version = $v
+            if ($v.PSObject.Properties.Name -contains 'audio' -and $v.audio.present) {
+                $calc = Get-LtAudioFingerprint @($v.audio.files)
+                if ($calc -ne [string]$v.audio.fingerprint) { [void]$errors.Add('version.json audio fingerprint does not match its file list') }
+            }
         } catch { [void]$errors.Add('version.json is not valid JSON') }
     } else { [void]$warnings.Add('version.json missing (legacy build): content mode unknown, no version on loading screen.') }
 
@@ -333,6 +337,10 @@ function Write-LtVerifyResult($Result) {
     }
     if ($L.Version) {
         Write-LtInfo ("version.json: v{0} {1} {2} content={3} channel={4} commit={5} dirty={6}" -f $L.Version.version, $L.Version.milestone, $L.Version.buildDate, $L.Version.contentMode, $L.Version.channel, $L.Version.commit, $L.Version.dirty)
+        if ($L.Version.PSObject.Properties.Name -contains 'audio') {
+            if ($L.Version.audio.present) { Write-LtInfo ("audio: {0} file(s), fingerprint {1}" -f @($L.Version.audio.files).Count, $L.Version.audio.fingerprint) }
+            else { Write-LtInfo 'audio: none' }
+        } else { Write-LtInfo 'audio: not recorded (built before the audio guard)' }
         if ($L.Version.PSObject.Properties.Name -contains 'source' -and $L.Version.source.dirty) {
             Write-LtWarn ("Build was made from uncommitted source ({0} file(s)); not a release from a verified commit." -f @($L.Version.source.dirtyFiles).Count)
         }
@@ -340,6 +348,102 @@ function Write-LtVerifyResult($Result) {
     foreach ($w in $Result.Warnings) { Write-LtWarn $w }
     foreach ($e in $Result.Errors) { Write-LtErr $e }
     if ($Result.Ok) { Write-LtOk 'Build verification passed' } else { Write-LtErr "Build verification FAILED ($($Result.Errors.Count) error(s))" }
+}
+
+# ---------------------------------------------------------------- Audio distribution guard (M3.8-C)
+
+<#
+  Audio that a Local build contains: every WAV under AudioSourceRoot (the local cue set uses exactly these).
+  Public builds contain no audio. Fingerprint = SHA-256 over sorted "sha256  path" lines, so it changes when
+  any file is added, removed, renamed or re-rendered.
+#>
+function Get-LtAudioFingerprint($Files) {
+    $lines = @($Files | Sort-Object { $_.path } | ForEach-Object { "$($_.sha256)  $($_.path)" })
+    if ($lines.Count -eq 0) { return '' }
+    return Get-LtSha256 (($lines -join "`n") + "`n")
+}
+
+function Get-LtAudioManifest([string]$Variant) {
+    $cfg = Get-LtConfig
+    if ($Variant -ne 'Local') { return [ordered]@{ present = $false; files = @(); fingerprint = '' } }
+    $root = Get-LtProjectRoot
+    $dir = Join-Path $root $cfg.AudioSourceRoot
+    $files = @()
+    if (Test-Path -LiteralPath $dir) {
+        # -Include is ignored with -LiteralPath on Windows PowerShell 5.1: filter by extension instead.
+        $audioExt = @('.wav', '.ogg', '.mp3', '.aif', '.aiff', '.flac')
+        $files = @(Get-ChildItem -LiteralPath $dir -Recurse -File | Where-Object { $audioExt -contains $_.Extension.ToLowerInvariant() } |
+            ForEach-Object {
+                $rel = $_.FullName.Substring($dir.Length).TrimStart('\', '/').Replace('\', '/')
+                [ordered]@{ path = $rel; sha256 = (Get-LtFileSha256 $_.FullName) }
+            } | Sort-Object { $_.path })
+    }
+    # Credits required/suggested by the audio licences travel with the build (version.json), no UI change.
+    $credits = @()
+    $reg = Get-LtAudioLicenseRegister
+    if ($files.Count -gt 0 -and $null -ne $reg -and ($reg.PSObject.Properties.Name -contains 'credits')) { $credits = @($reg.credits) }
+    return [ordered]@{ present = ($files.Count -gt 0); files = @($files); fingerprint = (Get-LtAudioFingerprint $files); credits = $credits }
+}
+
+function Get-LtAudioLicenseRegister([string]$Path) {
+    $cfg = Get-LtConfig
+    if (-not $Path) { $Path = Resolve-LtPath $cfg.AudioLicenseRegister }
+    if (-not (Test-Path -LiteralPath $Path)) { return $null }
+    return (Get-Content -Raw -LiteralPath $Path | ConvertFrom-Json)
+}
+
+<#
+  Decides whether a build may be uploaded (Preview and Production alike). Read-only: it never changes the
+  register, so a founder approval cannot turn NOT_CLEARED into CLEARED.
+  Rules:
+  - version.json has an 'audio' section:
+      present=false -> allowed (no audio).
+      present=true  -> the recorded fingerprint must match the file list; every file's SHA-256 must be in the
+                       register with status CLEARED; and -AudioApproved must equal the build's fingerprint.
+  - no 'audio' section (built before the guard existed):
+      public-placeholder content -> allowed (Public builds never contain audio).
+      buildDate before AudioGuardSince -> allowed (made before the audio system).
+      otherwise -> refused: audio of unknown licence; rebuild with the current Build-Web.ps1.
+#>
+function Test-LtAudioDistribution {
+    param($Version, $Register, [string]$ApprovedFingerprint, [string]$GuardSince)
+    $cfg = Get-LtConfig
+    if (-not $GuardSince) { $GuardSince = $cfg.AudioGuardSince }
+    $r = [ordered]@{ Allowed = $false; Reason = ''; Fingerprint = ''; FileCount = 0; NotCleared = @(); Unknown = @() }
+    if ($null -eq $Version) { $r.Reason = 'No version.json: audio content unknown.'; return [pscustomobject]$r }
+    if (-not ($Version.PSObject.Properties.Name -contains 'audio')) {
+        if ($Version.contentMode -eq 'public-placeholder') { $r.Allowed = $true; $r.Reason = 'Public placeholder build (no audio).'; return [pscustomobject]$r }
+        $built = [datetime]::MinValue; $since = [datetime]::Parse($GuardSince, [Globalization.CultureInfo]::InvariantCulture, [Globalization.DateTimeStyles]::AdjustToUniversal)
+        $ok = [datetime]::TryParse([string]$Version.buildDate, [Globalization.CultureInfo]::InvariantCulture, [Globalization.DateTimeStyles]::AdjustToUniversal, [ref]$built)
+        if ($ok -and $built -lt $since) { $r.Allowed = $true; $r.Reason = "Built $($Version.buildDate), before the audio system ($GuardSince): no audio."; return [pscustomobject]$r }
+        $r.Reason = "Build has no audio record but was made after $GuardSince (content '$($Version.contentMode)'): it may contain audio of unknown licence. Rebuild with the current Build-Web.ps1."
+        return [pscustomobject]$r
+    }
+    $a = $Version.audio
+    if (-not $a.present) { $r.Allowed = $true; $r.Reason = 'Build contains no audio.'; return [pscustomobject]$r }
+    $files = @($a.files)
+    $r.FileCount = $files.Count
+    $r.Fingerprint = [string]$a.fingerprint
+    $calc = Get-LtAudioFingerprint $files
+    if (-not $r.Fingerprint -or $calc -ne $r.Fingerprint) { $r.Reason = "Audio record is inconsistent (fingerprint $($r.Fingerprint) vs file list $calc)."; return [pscustomobject]$r }
+    if ($null -eq $Register) { $r.Reason = 'Audio licence register not found.'; return [pscustomobject]$r }
+    $status = @{}
+    foreach ($e in @($Register.entries)) { $status[[string]$e.sha256] = [string]$e.status }
+    foreach ($f in $files) {
+        $s = $status[[string]$f.sha256]
+        if (-not $s) { $r.Unknown += $f.path }
+        elseif ($s -ne 'CLEARED') { $r.NotCleared += "$($f.path) ($s)" }
+    }
+    if ($r.NotCleared.Count -gt 0 -or $r.Unknown.Count -gt 0) {
+        $r.Reason = "Audio not cleared for distribution: $($r.NotCleared.Count) NOT CLEARED, $($r.Unknown.Count) not in the register. A founder approval does not change licence status."
+        return [pscustomobject]$r
+    }
+    if ($ApprovedFingerprint -ne $r.Fingerprint) {
+        $r.Reason = "All $($files.Count) audio files are CLEARED, but distribution of this exact audio set needs founder approval: -AudioApproved $($r.Fingerprint)"
+        return [pscustomobject]$r
+    }
+    $r.Allowed = $true; $r.Reason = "All $($files.Count) audio files CLEARED and approved (fingerprint $($r.Fingerprint))."
+    return [pscustomobject]$r
 }
 
 # ---------------------------------------------------------------- Cloudflare files

@@ -11,6 +11,8 @@ namespace Lifetopia.UI
         ButtonCream, ButtonLeaf, ButtonCoral,
         Slot, SlotSelected, HotbarFrame, Row, RowSelected, TabActive, TabInactive,
         ScrollTrack, ScrollThumb, ProgressTrack, ProgressFill, QuestPanel, DialoguePanel, Nameplate,
+        // M3.8-C (Batch P)
+        SliderTrack,
     }
 
     /// <summary>Simple (non-sliced) icons a UI Image can take from the active <see cref="UiSkin"/>.</summary>
@@ -19,6 +21,8 @@ namespace Lifetopia.UI
         None = 0,
         Menu, SaveOk, SavePending, SaveWarning, Help, Keyboard, ChevronUp, ChevronDown, Plus, Minus, Play, Restart,
         Sunrise, Sunset, QuestBullet, QuestComplete, QuestReward, DialogueNext, InteractHand,
+        // M3.8-C (Batch P)
+        Settings, Music, Sfx, Mute, SliderThumb, ToggleOn, ToggleOff,
     }
 
     /// <summary>
@@ -96,6 +100,24 @@ namespace Lifetopia.UI
             joystickBaseIdle = touch[0]; joystickBaseActive = touch[1];
             joystickThumbIdle = touch[2]; joystickThumbActive = touch[3];
             interactNormal = touch[4]; interactPressed = touch[5]; interactDisabled = touch[6];
+        }
+
+        /// <summary>Editor setup only: adds or replaces one frame role (M3.8-C Batch P).</summary>
+        public void EditorUpsertFrame(Frame frame)
+        {
+            var list = new System.Collections.Generic.List<Frame>(frames ?? Array.Empty<Frame>());
+            list.RemoveAll(f => f.role == frame.role);
+            list.Add(frame);
+            frames = list.ToArray();
+        }
+
+        /// <summary>Editor setup only: adds or replaces one icon (M3.8-C Batch P).</summary>
+        public void EditorUpsertIcon(UiIcon role, Sprite sprite)
+        {
+            var list = new System.Collections.Generic.List<Icon>(icons ?? Array.Empty<Icon>());
+            list.RemoveAll(i => i.icon == role);
+            list.Add(new Icon { icon = role, sprite = sprite });
+            icons = list.ToArray();
         }
 #endif
     }

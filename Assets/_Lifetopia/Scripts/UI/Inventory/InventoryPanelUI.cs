@@ -53,6 +53,9 @@ namespace Lifetopia.UI
 
         public event Action Opened;
         public event Action Closed;
+        /// <summary>Raised when an item drag starts / a drop ends (true = items moved). M3.8-C sound only.</summary>
+        public event Action ItemPickedUp;
+        public event Action<bool> ItemDropped;
 
         public bool IsOpen { get; private set; }
         public int SelectedIndex => _selected;
@@ -180,10 +183,12 @@ namespace Lifetopia.UI
                 : _inventory.SwapSlot(source.Index, target.Index);
             if (result.Succeeded()) Select(target.Index);
             else host.Notify(InventoryMessages.Describe(result, from.Item));
+            ItemDropped?.Invoke(result.Succeeded());
         }
 
         private void OnDragStarted(ItemSlotView view, PointerEventData eventData)
         {
+            if (_inventory != null && !_inventory.GetSlot(view.Index).IsEmpty) ItemPickedUp?.Invoke();
             if (dragGhost == null) return;
             InventorySlot slot = _inventory.GetSlot(view.Index);
             dragGhost.Show(slot.Item, slot.Quantity, true);

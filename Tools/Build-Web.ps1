@@ -171,10 +171,11 @@ try {
         }
         localOverrides = @($srcBefore.LocalOverrides)
         localContent   = $srcBefore.LocalContent
+        audio          = (Get-LtAudioManifest -Variant $Variant)
         build       = $buildCfg
         unity       = $projVersion
     }
-    [System.IO.File]::WriteAllText((Join-Path $incoming 'version.json'), ($version | ConvertTo-Json -Depth 6) + "`n", (New-Object System.Text.UTF8Encoding($false)))
+    [System.IO.File]::WriteAllText((Join-Path $incoming 'version.json'), ($version | ConvertTo-Json -Depth 8) + "`n", (New-Object System.Text.UTF8Encoding($false)))
 
     # 8. Verify before promoting
     Write-LtStep 'Verifying new build'

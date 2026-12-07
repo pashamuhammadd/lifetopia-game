@@ -50,6 +50,11 @@ namespace Lifetopia.Player
         public event System.Action ActionContact;
         /// <summary>Raised when an action ends or is stopped (for any reason).</summary>
         public event System.Action ActionEnded;
+        /// <summary>
+        /// Raised when a WALK frame is shown (frame index, frames in the clip), only while the walk clip plays, i.e.
+        /// with real movement (M3.8-C footsteps). Cosmetic listeners only.
+        /// </summary>
+        public event System.Action<int, int> WalkFrameShown;
 
         public bool IsPlayingAction => _actionActive;
         /// <summary>Frame of the current action (-1 when none).</summary>
@@ -197,6 +202,7 @@ namespace Lifetopia.Player
             if (index == _shownIndex) return;
             _shownIndex = index;
             spriteRenderer.sprite = _frames[index];
+            if (ShownWalking) WalkFrameShown?.Invoke(index, _frames.Length);
         }
     }
 }

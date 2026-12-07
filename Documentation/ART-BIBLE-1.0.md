@@ -159,6 +159,14 @@ Kontras teks normal target WCAG 4.5:1, label ikon, ukuran font yang terbaca di H
 
 Musik akustik tropis yang ringan, ambience air dan burung, efek interaksi lembut. Gunakan aset original atau lisensi yang jelas; audio tidak wajib untuk memahami status gameplay.
 
+### Audio identity (M3.8-C, disetujui founder 07-12-2026)
+
+- Identitas: **"Peaceful Tropical / Tropical Island Comfort"** — tenang, hangat, syahdu; tidak ada bunyi keras atau mengagetkan.
+- **Main Theme resmi: Sunset Lullaby** (6/8, tempo lambat). Tiga lagu lain adalah variasi tema yang sama: Sunlit Village (desa siang), Ocean Lullaby (pantai), A Quiet Home (rumah).
+- Ambience berada di bawah musik (desa, ombak, serangga malam, interior). SFX lembut dan pendek; satu event = satu bunyi.
+- Level default pemain: Music 65 %, Ambience 45 %, Sound Effects 80 %. Paket dikalibrasi −18 LUFS untuk BGM; Unity Normalize tidak dipakai.
+- Hak: SFX/ambience prosedural original. BGM dirender dengan **GeneralUser GS 2.0.3** (diterima founder 4/4, 07-12-2026; lisensi mengizinkan musik komersial). Kredit: "Instruments: GeneralUser GS by S. Christian Collins". Karakter instrumen: melodi pad hangat, arpeggio gitar nylon, acoustic bass, reverb lembut. File master audio dan soundfont tidak pernah ke GitHub (lihat `AUDIO-LICENSES.md`).
+
 ## 07 / Production pipeline & starter manifest
 
 ### Folder dan penamaan

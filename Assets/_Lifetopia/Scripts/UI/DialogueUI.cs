@@ -42,6 +42,11 @@ namespace Lifetopia.UI
 
         public event Action Opened;
         public event Action Closed;
+        /// <summary>Raised when the next line is shown (not on open or close; M3.8-C sound).</summary>
+        public event Action LineAdvanced;
+
+        /// <summary>Speaker of the open dialogue (empty when closed).</summary>
+        public string Speaker { get; private set; } = "";
 
         public bool IsOpen { get; private set; }
 
@@ -73,6 +78,7 @@ namespace Lifetopia.UI
             _lines = lines;
             _index = 0;
             IsOpen = true;
+            Speaker = speaker ?? "";
             if (panel != null) panel.SetActive(true);
             if (speakerLabel != null) speakerLabel.text = speaker;
             ShowLine();
@@ -93,6 +99,7 @@ namespace Lifetopia.UI
             {
                 _index++;
                 ShowLine();
+                LineAdvanced?.Invoke();
             }
             else
             {
@@ -104,6 +111,7 @@ namespace Lifetopia.UI
         {
             if (!IsOpen) return;
             IsOpen = false;
+            Speaker = "";
             if (panel != null) panel.SetActive(false);
             if (input != null)
             {

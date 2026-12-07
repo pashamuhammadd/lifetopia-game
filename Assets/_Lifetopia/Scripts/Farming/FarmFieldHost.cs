@@ -40,6 +40,8 @@ namespace Lifetopia.Farming
         /// Listeners must never perform farm actions, consume items or give rewards.
         /// </summary>
         public event System.Action<FarmAction, int> ActionSucceeded;
+        /// <summary>Raised after a farm action was refused (M3.8-C: soft error sound). Listeners must not change state.</summary>
+        public event System.Action<FarmResult> ActionFailed;
         /// <summary>Raised after any plot change, including restores (auto-save).</summary>
         public event System.Action StateChanged;
 
@@ -133,6 +135,7 @@ namespace Lifetopia.Farming
             else
             {
                 profileHost.Notify(FarmText.Message(result, plot));
+                ActionFailed?.Invoke(result);
             }
             RefreshPlot(index, true);
             return result;
