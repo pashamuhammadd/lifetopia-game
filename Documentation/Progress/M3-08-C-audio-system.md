@@ -360,4 +360,13 @@ Spesifikasi `M3-08-C-audio-readiness.md` §12 merencanakan **53** file: 41 non-l
 Footstep yang benar-benar ada: rumput dan **jalan tanah memakai `sfx_step_grass`** (tidak ada file dirt); pantai `sfx_step_sand`; dermaga dan lantai rumah `sfx_step_wood`. Variasi tidak dari 3 file per permukaan tetapi dari 5 langkah pitch (1,00 / 0,96 / 1,04 / 0,98 / 1,02; tidak pernah sama dua kali berturut-turut) + volume acak ± kecil. Ini sudah diterima founder (22/22). **Tidak ada aset baru yang ditambahkan.** Bila kelak ingin dirt/variasi terpisah, itu pekerjaan baru yang perlu keputusan founder.
 
 ## 20. Gerbang Final QA yang masih terbuka
-G1 commit (menunggu izin), G2 verified build `dirty:false` (setelah G1; build itu otomatis membawa catatan audio), **G3 lisensi BGM: menunggu founder mendengar A/B** dan memilih (GeneralUser menggantikan BGM aktif / terima risiko TimGM6mb tertulis / rilis tanpa BGM), G4 persetujuan deploy Preview terpisah, HP nyata (T-84). SAVE-4: **lulus**.
+*(Diperbarui 07-12-2026, lihat §21.)* G1 commit: **selesai** (`cb5d046`, pushed). G2 verified build `dirty:false`: **selesai**. G3 lisensi BGM: **selesai** (GeneralUser GS 4/4, 44/44 CLEARED). SAVE-4: **lulus** (juga pada build final). Masih terbuka: G4 persetujuan deploy Preview terpisah; HP nyata (T-84 / G-1).
+
+## 21. Penutupan teknis M3.8-C (07-12-2026)
+- **Commit + push:** `cb5d046` ke `origin/main` (`b5eb032..cb5d046`). Staging eksplisit 76 file. `Web.asset` tidak di-stage dan `git add -A` tidak dipakai. Audit lulus: secret scan 742 file 0 temuan, GUID scan 0, tidak ada WAV/PNG/soundfont/backup/screenshot/cue set lokal.
+- **Verified build** dari `cb5d046` (dirty: false), keduanya lulus `Verify-WebBuild.ps1`:
+  - Local `M3-08-C-20261207-1519-v`: 16,34 MiB, `Build/` 16,18 MiB (batas 19 MiB), audio 44 file + credits.
+  - Public `M3-08-C-public-20261207-1521-v`: 7,02 MiB, tanpa audio.
+- **Fingerprint audio:** `eae4614a29703c48ab94f47d13b0a91841e559b6ccf8e8fe71ecda2cccbb5f24`.
+- **Tes:** EditMode 315/315. PlayMode 30/30 ×3. Guard 17/17. E2E browser lengkap pada build final, SAVE-4 dua arah, Edge smoke dan dry-run deploy, semuanya lulus (rinciannya di `M3-08-final-qa.md`). Firefox tidak diuji karena tidak terinstal.
+- **Status: M3.8-C DITUTUP secara teknis.** Deploy Preview menunggu persetujuan founder. Production M3.7 `853aa120` tidak berubah.
