@@ -1,0 +1,21 @@
+{
+    "name": "Lifetopia.Dev.TrailerCapture",
+    "rootNamespace": "Lifetopia.Dev.TrailerCapture",
+    "references": [
+        "Lifetopia.Runtime",
+        "Unity.InputSystem",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_EDITOR"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

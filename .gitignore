@@ -108,3 +108,7 @@ InitTestScene*.unity*
 
 # Cloudflare Wrangler local cache (account id, temp upload files)
 /.wrangler/
+
+# --- Trailer Capture dev tool (Assets/_Lifetopia/Dev/TrailerCapture) ---
+# Recorded footage, logs, stills and Editor-prefs backups. Footage shows original art: never commit it.
+/TrailerOutput/
